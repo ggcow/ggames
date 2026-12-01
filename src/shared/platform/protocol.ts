@@ -250,6 +250,8 @@ export type ClientMessage =
   | { type: 'activity'; game: GameId; key: string; state: string; value: number }
   | { type: 'reaction'; game: GameId; key: string; code: ReactionCode }
   | { type: 'chat'; text: string }
+  /** Demande la liste des joueurs en ligne, pour rattraper une diffusion manquée. */
+  | { type: 'sync' }
   | { type: 'idle' };
 
 export type ServerMessage =
@@ -299,6 +301,7 @@ export function parseClientMessage(raw: string): ClientMessage | null {
   const msg = parseJson(raw);
   if (!isRecord(msg)) return null;
   if (msg['type'] === 'idle') return { type: 'idle' };
+  if (msg['type'] === 'sync') return { type: 'sync' };
   if (msg['type'] === 'reaction') {
     const { game, key, code } = msg;
     if (!isGameId(game) || !isShortString(key, LIMITS.key) || !isReactionCode(code)) return null;

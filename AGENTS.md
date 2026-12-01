@@ -88,9 +88,11 @@ porte les deux (`Jouons ensemble · 一起玩`), et 一起玩 seul sous l'icône
   blocage du joueur avec l'état du jeu (`GameState.lockedUntil`). La case du niveau montre un sablier et les
   minutes qui restent, puis se rouvre d'elle-même ; la fin de partie ne propose pas Rejouer, mais le niveau
   suivant s'il est ouvert ; on ne peut pas non plus y rejoindre une course.
-- Temps réel : on voit qui est en ligne, sur quel niveau, et son plateau en direct. Dans la liste En ligne, un
-  joueur en partie porte « Rejoindre » et une aura qui pulse : le toucher rejoint son niveau. L'aperçu affiche
-  « Impasse » dès que le joueur ne peut plus gagner, même s'il lui reste des coups qui tournent en rond.
+- Temps réel : on voit qui est en ligne, sur quel niveau, et son plateau en direct. La liste En ligne se met à
+  jour d'elle-même, sans recharger la page : le client redemande régulièrement la présence et rouvre une connexion
+  devenue muette. Dans la liste En ligne, un joueur en partie porte « Rejoindre » et une aura qui pulse : le
+  toucher rejoint son niveau. L'aperçu affiche « Impasse » dès que le joueur ne peut plus gagner, même s'il lui
+  reste des coups qui tournent en rond.
 - Interface en français et en chinois.
 - Installation sur l'écran d'accueil (`site/manifest.webmanifest`, icônes dans `site/icons/`) : l'accueil porte
   un bouton « Installer l'appli », absent dans l'appli installée. Il ouvre la fenêtre d'installation du

@@ -101,12 +101,14 @@ async function connect(token: string) {
   return {
     ws,
     until,
+    next,
     reactionUntil,
     chatUntil,
     voiceUntil,
     raceVoiceUntil,
     raceVoiceReadUntil,
     raceVoiceGone,
+    presences,
     reactions,
     chats,
     voices,
@@ -182,6 +184,19 @@ describe('temps réel', () => {
     liveB.ws.close(1000, 'bye');
     await liveA.until((online) => online.length === 1 && online[0]?.player === a.player.id);
     liveA.ws.close(1000, 'bye');
+  });
+
+  it('renvoie la présence sur demande, sans attendre un changement', async () => {
+    const a = await newPlayer();
+    const live = await connect(a.token);
+    await live.until((online) => online.length === 1);
+    const before = live.presences.length;
+    live.send({ type: 'sync' });
+    while (live.presences.length === before) await live.next();
+    expect(live.presences.at(-1)).toEqual([
+      { player: a.player.id, name: a.player.name, game: null, key: null, state: null, value: 0 },
+    ]);
+    live.ws.close(1000, 'bye');
   });
 
   it('diffuse une réaction aux joueurs du même niveau uniquement', async () => {

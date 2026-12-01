@@ -463,6 +463,10 @@ export class World extends DurableObject<Env> {
   override async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
     const msg = typeof message === 'string' ? parseClientMessage(message) : null;
     if (!msg) return;
+    if (msg.type === 'sync') {
+      this.send(ws, JSON.stringify({ type: 'presence', online: this.presence() } satisfies ServerMessage));
+      return;
+    }
     if (msg.type === 'reaction') {
       this.react(ws, msg);
       return;

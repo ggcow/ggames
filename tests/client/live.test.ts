@@ -102,12 +102,22 @@ describe('LiveClient', () => {
     expect(latest().sent).toContain(PING);
   });
 
+  it('redemande la liste des joueurs toutes les deux pings', () => {
+    const live = create();
+    live.connect('t');
+    latest().open();
+    vi.advanceTimersByTime(15_000);
+    expect(latest().sent).not.toContain(JSON.stringify({ type: 'sync' }));
+    vi.advanceTimersByTime(15_000);
+    expect(latest().sent).toContain(JSON.stringify({ type: 'sync' }));
+  });
+
   it('garde la connexion tant que le serveur répond aux pings', () => {
     const live = create();
     live.connect('t');
     latest().open();
     for (let ping = 0; ping < 4; ping++) {
-      vi.advanceTimersByTime(25_000);
+      vi.advanceTimersByTime(15_000);
       latest().receiveRaw(PONG);
     }
     expect(FakeSocket.instances).toHaveLength(1);
@@ -118,7 +128,7 @@ describe('LiveClient', () => {
     const live = create();
     live.connect('t');
     latest().open();
-    vi.advanceTimersByTime(75_000);
+    vi.advanceTimersByTime(45_000);
     expect(FakeSocket.instances).toHaveLength(2);
   });
 
@@ -130,7 +140,7 @@ describe('LiveClient', () => {
     expect(FakeSocket.instances).toHaveLength(2);
     const fresh = latest();
     fresh.open();
-    vi.advanceTimersByTime(25_000);
+    vi.advanceTimersByTime(15_000);
     expect(latest().sent.filter((message) => message === PING)).toHaveLength(1);
     expect(FakeSocket.instances).toHaveLength(2);
   });

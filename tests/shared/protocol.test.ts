@@ -80,6 +80,7 @@ describe('messages temps réel', () => {
     const msg = { type: 'activity', game: 'fioles', key: 'c:1', state: 'ab', value: 3 };
     expect(parseClientMessage(JSON.stringify(msg))).toEqual(msg);
     expect(parseClientMessage('{"type":"idle"}')).toEqual({ type: 'idle' });
+    expect(parseClientMessage('{"type":"sync"}')).toEqual({ type: 'sync' });
   });
 
   it.each([

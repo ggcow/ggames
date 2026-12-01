@@ -17,13 +17,19 @@ export type LiveListener = (message: ServerMessage) => void;
 
 export type SocketFactory = (url: string) => WebSocket;
 
-const PING_INTERVAL_MS = 25_000;
+const PING_INTERVAL_MS = 15_000;
 
 /**
  * Silence toléré du serveur avant de tenir la connexion pour morte : le serveur répond à chaque ping, donc une
  * connexion ouverte mais muette (réseau coupé, onglet suspendu) ne se répare pas d'elle-même.
  */
 const SILENCE_TIMEOUT_MS = 2 * PING_INTERVAL_MS;
+
+/**
+ * Une liste de présence redemandée au serveur tous les deux battements : même si une diffusion s'est perdue, la
+ * liste des joueurs en ligne se replace d'elle-même, sans que l'on touche à la page.
+ */
+const SYNC_EVERY_BEATS = 2;
 const MAX_RETRY_MS = 30_000;
 
 export class LiveClient {
@@ -111,12 +117,15 @@ export class LiveClient {
       this.retryMs = 1000;
       this.lastSeenAt = Date.now();
       this.send(this.lastActivity);
+      let beats = 0;
       this.pingTimer = setInterval(() => {
         if (Date.now() - this.lastSeenAt > SILENCE_TIMEOUT_MS) {
           this.refresh();
           return;
         }
         this.socket?.send(PING);
+        beats++;
+        if (beats % SYNC_EVERY_BEATS === 0) this.send({ type: 'sync' });
       }, PING_INTERVAL_MS);
     });
     socket.addEventListener('message', (event: MessageEvent<unknown>) => {
