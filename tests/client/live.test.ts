@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LiveClient } from '../../src/client/platform/live.ts';
-import { PING } from '../../src/shared/platform/protocol.ts';
+import { PING, PONG } from '../../src/shared/platform/protocol.ts';
 
 /** WebSocket factice pilotable depuis le test. */
 class FakeSocket extends EventTarget {
@@ -31,6 +31,10 @@ class FakeSocket extends EventTarget {
 
   receive(data: unknown): void {
     this.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(data) }));
+  }
+
+  receiveRaw(data: string): void {
+    this.dispatchEvent(new MessageEvent('message', { data }));
   }
 }
 
@@ -96,6 +100,39 @@ describe('LiveClient', () => {
     latest().open();
     vi.advanceTimersByTime(25_000);
     expect(latest().sent).toContain(PING);
+  });
+
+  it('garde la connexion tant que le serveur répond aux pings', () => {
+    const live = create();
+    live.connect('t');
+    latest().open();
+    for (let ping = 0; ping < 4; ping++) {
+      vi.advanceTimersByTime(25_000);
+      latest().receiveRaw(PONG);
+    }
+    expect(FakeSocket.instances).toHaveLength(1);
+    expect(latest().sent).toContain(PING);
+  });
+
+  it('se reconnecte quand une connexion ouverte ne répond plus', () => {
+    const live = create();
+    live.connect('t');
+    latest().open();
+    vi.advanceTimersByTime(75_000);
+    expect(FakeSocket.instances).toHaveLength(2);
+  });
+
+  it('rouvre la connexion sur demande, sans laisser l’ancienne envoyer des pings', () => {
+    const live = create();
+    live.connect('t');
+    latest().open();
+    live.refresh();
+    expect(FakeSocket.instances).toHaveLength(2);
+    const fresh = latest();
+    fresh.open();
+    vi.advanceTimersByTime(25_000);
+    expect(latest().sent.filter((message) => message === PING)).toHaveLength(1);
+    expect(FakeSocket.instances).toHaveLength(2);
   });
 
   it('se reconnecte après une coupure, avec un délai croissant', () => {

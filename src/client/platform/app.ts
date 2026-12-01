@@ -73,6 +73,13 @@ export class App {
 
   start(): void {
     window.addEventListener('hashchange', () => this.show());
+    // Une page suspendue (téléphone en veille, onglet en arrière-plan) ou un réseau retrouvé peut avoir manqué des
+    // présences : chaque retour rouvre la connexion, qui renvoie la liste des joueurs à jour.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') this.live.refresh();
+    });
+    window.addEventListener('online', () => this.live.refresh());
+    window.addEventListener('pageshow', () => this.live.refresh());
     if (this.session) this.beginSession(this.session);
     this.show();
   }

@@ -5,6 +5,7 @@ import {
   type ClientMessage,
   type GameId,
   PING,
+  PONG,
   type Presence,
   parseServerMessage,
   ROUTES,
@@ -17,6 +18,12 @@ export type LiveListener = (message: ServerMessage) => void;
 export type SocketFactory = (url: string) => WebSocket;
 
 const PING_INTERVAL_MS = 25_000;
+
+/**
+ * Silence toléré du serveur avant de tenir la connexion pour morte : le serveur répond à chaque ping, donc une
+ * connexion ouverte mais muette (réseau coupé, onglet suspendu) ne se répare pas d'elle-même.
+ */
+const SILENCE_TIMEOUT_MS = 2 * PING_INTERVAL_MS;
 const MAX_RETRY_MS = 30_000;
 
 export class LiveClient {
@@ -30,6 +37,7 @@ export class LiveClient {
   private pingTimer: ReturnType<typeof setInterval> | null = null;
   private lastActivity: ClientMessage = { type: 'idle' };
   private online: Presence[] = [];
+  private lastSeenAt = 0;
 
   constructor(createSocket: SocketFactory, baseUrl: string) {
     this.createSocket = createSocket;
@@ -62,6 +70,23 @@ export class LiveClient {
     this.online = [];
   }
 
+  /**
+   * Rouvre la connexion pour recevoir une présence à jour, par exemple au retour sur l'onglet : une liste de
+   * joueurs manquée pendant la suspension de la page ne se rattrape pas autrement.
+   */
+  refresh(): void {
+    if (!this.token || this.socket?.readyState === WebSocket.CONNECTING) return;
+    const socket = this.socket;
+    this.socket = null;
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    if (this.pingTimer) clearInterval(this.pingTimer);
+    this.retryTimer = null;
+    this.pingTimer = null;
+    this.retryMs = 1000;
+    socket?.close(1000, 'refresh');
+    this.open();
+  }
+
   /** Déclare ce que fait le joueur ; renvoyé automatiquement après une reconnexion. */
   setActivity(activity: ClientMessage): void {
     this.lastActivity = activity;
@@ -84,20 +109,30 @@ export class LiveClient {
     this.socket = socket;
     socket.addEventListener('open', () => {
       this.retryMs = 1000;
+      this.lastSeenAt = Date.now();
       this.send(this.lastActivity);
-      this.pingTimer = setInterval(() => this.socket?.send(PING), PING_INTERVAL_MS);
+      this.pingTimer = setInterval(() => {
+        if (Date.now() - this.lastSeenAt > SILENCE_TIMEOUT_MS) {
+          this.refresh();
+          return;
+        }
+        this.socket?.send(PING);
+      }, PING_INTERVAL_MS);
     });
     socket.addEventListener('message', (event: MessageEvent<unknown>) => {
+      this.lastSeenAt = Date.now();
+      if (typeof event.data === 'string' && event.data === PONG) return;
       const message = typeof event.data === 'string' ? parseServerMessage(event.data) : null;
       if (!message) return;
       if (message.type === 'presence') this.online = message.online;
       for (const listener of this.listeners) listener(message);
     });
     socket.addEventListener('close', () => {
+      if (this.socket !== socket) return;
       if (this.pingTimer) clearInterval(this.pingTimer);
       this.pingTimer = null;
-      if (this.socket !== socket || !this.token) return;
       this.socket = null;
+      if (!this.token) return;
       this.retryTimer = setTimeout(() => this.open(), this.retryMs);
       this.retryMs = Math.min(this.retryMs * 2, MAX_RETRY_MS);
     });
