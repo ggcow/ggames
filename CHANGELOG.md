@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.39](https://github.com/ggcow/ggames/compare/v0.5.38...v0.5.39) (2026-12-01)
+
+### Corrections
+
+* **platform:** rafraîchir la liste des joueurs en ligne d'elle-même ([f05127d](https://github.com/ggcow/ggames/commit/f05127d11e66790f6c5f55750050c1690ecaa149))
+
 ## [0.5.38](https://github.com/ggcow/ggames/compare/v0.5.37...v0.5.38) (2026-12-01)
 
 ### Corrections
