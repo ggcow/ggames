@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.38](https://github.com/ggcow/ggames/compare/v0.5.37...v0.5.38) (2026-12-01)
+
+### Corrections
+
+* **platform:** rafraîchir la présence quand la connexion se tait ([c269ac5](https://github.com/ggcow/ggames/commit/c269ac5ed2937a036c1505a08fa7b4da3e5ec4f2))
+
 ## [0.5.37](https://github.com/ggcow/ggames/compare/v0.5.36...v0.5.37) (2026-12-01)
 
 ### Fonctionnalités
