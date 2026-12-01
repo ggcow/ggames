@@ -18,7 +18,7 @@ import type { World } from '../../src/worker/platform/world.ts';
 import { bouquetsWin } from '../support/bouquets.ts';
 import { couteauxLoss, couteauxWin, couteauxWinWithMiss } from '../support/couteaux.ts';
 import { fiolesLevel, solve } from '../support/fioles-solver.ts';
-import { pandasWin } from '../support/pandas.ts';
+import { pandasWin, pandasWinReplay } from '../support/pandas.ts';
 import { parkingWin } from '../support/parking.ts';
 import { call, newPlayer } from './support.ts';
 
@@ -388,6 +388,32 @@ describe('Pandas', () => {
     expect(games.body.find((game) => game.id === 'pandas')).toMatchObject({ players: 1, runs: 1 });
   });
 
+  it('accepte une victoire sur une grille 11 × 11 dont les cases dépassent 99', async () => {
+    const friend = await newPlayer();
+    // Un joueur a gagné les 120 premiers niveaux : la dernière page est ouverte pour tout le monde.
+    await runInDurableObject(world(), (_instance, state) => {
+      for (let level = 1; level <= 120; level++) {
+        state.storage.sql.exec(
+          `INSERT INTO runs (id, game, key, player, status, value, duration_ms, replay, ended)
+           VALUES (?, 'pandas', ?, ?, 'won', 0, 1, '', ?)`,
+          `unlock${level}`,
+          `c:${level}`,
+          friend.player.id,
+          Date.now(),
+        );
+      }
+    });
+    const me = await newPlayer();
+    const { status, body } = await submitPandas(me.token, {
+      key: 'c:121',
+      status: 'won',
+      durationMs: 1,
+      replay: pandasWinReplay(121),
+    });
+    expect(status).toBe(200);
+    expect(body.run).toMatchObject({ key: 'c:121', status: 'won', value: 0, player: me.player.id });
+  });
+
   it('enregistre une partie perdue à la première erreur, et refuse de la compter gagnée', async () => {
     const { token } = await newPlayer();
     // Case 0 : hors de la solution du niveau 1.
@@ -417,7 +443,7 @@ describe('Pandas', () => {
   it('ouvre les trois premiers niveaux pas encore gagnés, pas au-delà ni hors de la campagne', async () => {
     const { token } = await newPlayer();
     const win = (level: number) =>
-      submitPandas(token, { key: `c:${level}`, status: 'won', durationMs: 1, replay: encodePandas(pandasWin(level)) });
+      submitPandas(token, { key: `c:${level}`, status: 'won', durationMs: 1, replay: pandasWinReplay(level) });
     expect((await submitPandas(token, { key: 'c:141', status: 'abandoned', durationMs: 1, replay: '' })).status).toBe(
       400,
     );
@@ -448,7 +474,7 @@ describe('Pandas', () => {
     expect(again.body).toEqual({ error: 'cooldown' });
     const state = await call<GameState>('/api/games/pandas', { token: me.token });
     expect(state.body.lockedUntil).toEqual({ 'c:1': ended + 30 * 60 * 1000 });
-    const win2 = encodePandas(pandasWin(2));
+    const win2 = pandasWinReplay(2);
     expect((await submitPandas(me.token, { key: 'c:2', status: 'won', durationMs: 1, replay: win2 })).status).toBe(200);
 
     const theirs = await call<GameState>('/api/games/pandas', { token: friend.token });

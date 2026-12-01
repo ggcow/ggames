@@ -159,7 +159,7 @@ describe('partie', () => {
     tripleTap(host, 8);
     expect(cells(host)[8]?.textContent).toBe('🐼');
     expect(cells(host)[8]?.getAttribute('aria-label')).toBe('Ligne 2, colonne 4, panda');
-    expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ replay: '08' }));
+    expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ replay: encodeActions([8]) }));
     // Un panda bien placé reste : ni croix ni retrait.
     pause();
     tripleTap(host, 8);
@@ -174,8 +174,9 @@ describe('partie', () => {
     expect(cells(host)[0]?.classList.contains('miss')).toBe(true);
     expect(cells(host)[0]?.classList.contains('shake')).toBe(true);
     expect(cells(host)[0]?.getAttribute('aria-label')).toBe('Ligne 1, colonne 1, erreur');
-    expect(onLose).toHaveBeenCalledExactlyOnceWith('0800');
+    expect(onLose).toHaveBeenCalledExactlyOnceWith(encodeActions([8, 0]));
     expect(onWin).not.toHaveBeenCalled();
+    // Un replay enregistré dans l'ancien format reste lisible.
     expect(pandas.replay('c:1', '0800')).toEqual({ finished: false, value: 1 });
     expect(host.querySelector<HTMLButtonElement>('.controls button')?.disabled).toBe(true);
     // Plus rien ne se joue ensuite.

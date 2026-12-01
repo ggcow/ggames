@@ -50,16 +50,32 @@ export function attempt(grid: Grid, solution: Pandas, state: PandasState, cell: 
 
 /* ---------- Replays ---------- */
 
+/** Préfixe du format actuel. Les replays sans préfixe datent du format à deux chiffres. */
+const VERSION = 'v2:';
+
+/** Largeur d'une case dans le format historique. */
+const LEGACY_WIDTH = 2;
+
 /**
  * Un replay est la suite des cases tentées. Les croix de repérage restent sur l'écran du joueur et n'entrent pas
- * dans le replay. Encodage : deux chiffres par case. Ex. "071233".
+ * dans le replay. Format actuel : `v2:` puis les cases en décimal, séparées par un point. Ex. "v2:7.42.100.120".
+ * Les replays enregistrés avant ce format, sur deux chiffres, restent lisibles : "071233".
  */
 export const encodeActions = (cells: readonly number[]): string =>
-  cells.map((cell) => String(cell).padStart(2, '0')).join('');
+  cells.length === 0 ? '' : `${VERSION}${cells.join('.')}`;
 
 export function decodeActions(replay: string): number[] | null {
-  if (!/^(\d{2})*$/.test(replay)) return null;
-  return Array.from({ length: replay.length / 2 }, (_, i) => Number(replay.slice(i * 2, i * 2 + 2)));
+  if (replay.startsWith(VERSION)) {
+    const body = replay.slice(VERSION.length);
+    if (body === '') return [];
+    if (!/^\d+(\.\d+)*$/.test(body)) return null;
+    return body.split('.').map(Number);
+  }
+  // Format historique : deux chiffres par case, cases 0 à 99.
+  if (replay.length % LEGACY_WIDTH !== 0 || !/^\d*$/.test(replay)) return null;
+  return Array.from({ length: replay.length / LEGACY_WIDTH }, (_, i) =>
+    Number(replay.slice(i * LEGACY_WIDTH, i * LEGACY_WIDTH + LEGACY_WIDTH)),
+  );
 }
 
 /** États successifs d'une partie (index 0 = départ), ou `null` si une tentative est impossible. */
@@ -91,10 +107,11 @@ export const pandas: GameDefinition = {
   lossCooldownMs: LOSS_COOLDOWN_MS,
   replay(key, replay): ReplayOutcome | null {
     const grid = startGrid(key);
+    if (!grid) return null;
     const cells = decodeActions(replay);
-    const states = grid && cells ? playActions(grid, cells) : null;
+    const states = cells ? playActions(grid, cells) : null;
     const last = states?.[states.length - 1];
-    if (!grid || !last) return null;
+    if (!last) return null;
     return { finished: isSolved(grid, last.pandas), value: last.misses.length };
   },
   // Pas de score : seule la réussite compte. Le nombre d'erreurs (0 pour une victoire, 1 pour une défaite) est

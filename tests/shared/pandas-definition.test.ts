@@ -13,7 +13,7 @@ import {
   startGrid,
 } from '../../src/shared/games/pandas/definition.ts';
 import { LEVEL_COUNT } from '../../src/shared/games/pandas/rules.ts';
-import { pandasLevel, pandasWin } from '../support/pandas.ts';
+import { pandasLevel, pandasWin, pandasWinReplay } from '../support/pandas.ts';
 
 // Niveau 1, 5 × 5 : solution 1, 8, 10, 17, 24 ; les cases 0, 2 et 3 sont fausses.
 const grid = pandasLevel(1);
@@ -48,9 +48,17 @@ describe('tentatives', () => {
 });
 
 describe('replays', () => {
-  it('encode chaque case tentée sur deux chiffres', () => {
-    expect(encodeActions([7, 42, 0])).toBe('074200');
+  it('encode chaque case en décimal, séparée par un point, au-delà de 99 compris', () => {
+    expect(encodeActions([7, 42, 0])).toBe('v2:7.42.0');
+    expect(encodeActions([7, 42, 100, 120])).toBe('v2:7.42.100.120');
+    expect(encodeActions([])).toBe('');
+    expect(decodeActions('v2:7.42.100.120')).toEqual([7, 42, 100, 120]);
+    expect(decodeActions('v2:')).toEqual([]);
+  });
+
+  it('lit encore les replays enregistrés sur deux chiffres', () => {
     expect(decodeActions('074200')).toEqual([7, 42, 0]);
+    expect(decodeActions('0007')).toEqual([0, 7]);
     expect(decodeActions('')).toEqual([]);
   });
 
@@ -58,6 +66,9 @@ describe('replays', () => {
     expect(decodeActions('7')).toBeNull();
     expect(decodeActions('0a')).toBeNull();
     expect(decodeActions('07u')).toBeNull();
+    expect(decodeActions('v2:1.2.')).toBeNull();
+    expect(decodeActions('v2:1..2')).toBeNull();
+    expect(decodeActions('v2:a')).toBeNull();
   });
 
   it('rejoue chaque tentative, et refuse une tentative impossible', () => {
@@ -111,9 +122,24 @@ describe('définition', () => {
   });
 
   it('reconnaît une victoire, sans erreur, et n’a pas de meilleur score possible', () => {
-    expect(pandas.replay('c:30', encodeActions(pandasWin(30)))).toEqual({ finished: true, value: 0 });
+    expect(pandas.replay('c:30', pandasWinReplay(30))).toEqual({ finished: true, value: 0 });
     expect(pandas.replay('c:1', encodeActions([0, ...pandasWin(1)]))).toBeNull();
     expect(pandas.bestPossible('c:30')).toBeNull();
+  });
+
+  it('reconnaît une victoire sur une grille 11 × 11, dont les cases dépassent 99', () => {
+    const win = pandasWin(121);
+    expect(Math.max(...win)).toBeGreaterThanOrEqual(100);
+    expect(pandas.replay('c:121', encodeActions(win))).toEqual({ finished: true, value: 0 });
+    expect(pandas.replay('c:140', pandasWinReplay(140))).toEqual({ finished: true, value: 0 });
+  });
+
+  it('lit encore un replay 11 × 11 enregistré sur deux chiffres', () => {
+    const win = pandasWin(121);
+    const miss = Array.from({ length: 121 }, (_, cell) => cell).find((cell) => cell < 100 && !win.includes(cell));
+    if (miss === undefined) throw new Error('aucune case fausse sous 100');
+    const legacy = String(miss).padStart(2, '0');
+    expect(pandas.replay('c:121', legacy)).toEqual({ finished: false, value: 1 });
   });
 
   it('reconnaît une partie perdue ou pas finie, et refuse un replay impossible', () => {
