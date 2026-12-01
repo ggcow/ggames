@@ -294,5 +294,7 @@ describe('aperçu et indicateur en direct', () => {
     expect(cellSize(10, 200)).toBe(MIN_CELL);
     expect(cellSize(10, 140, 8)).toBe(14);
     expect(cellSize(5, 900)).toBe(56);
+    // La plus grande grille tient encore dans un écran de 375 px, hors marges.
+    expect(cellSize(11, 359)).toBe(32);
   });
 });

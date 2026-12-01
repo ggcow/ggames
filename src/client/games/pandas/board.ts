@@ -16,6 +16,7 @@ export const REGION_COLORS = [
   '#ffc9c9',
   '#c0eb75',
   '#dee2e6',
+  '#eebefa',
 ] as const;
 
 /** Teinte d'un bosquet encore à trouver sur l'aperçu d'un autre joueur. */

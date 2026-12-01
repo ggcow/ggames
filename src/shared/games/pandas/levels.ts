@@ -1,4 +1,4 @@
-// Niveaux 1 à 120 de la campagne, enregistrés une fois pour toutes par `npm run levels -- pandas`.
+// Niveaux 1 à 140 de la campagne, enregistrés une fois pour toutes par `npm run levels -- pandas`.
 // Ne pas modifier ni regénérer : les parties enregistrées sont rejouées sur ces plateaux.
 
 export const LEVELS: readonly string[] = [
@@ -122,4 +122,24 @@ export const LEVELS: readonly string[] = [
   'ccbbbbefaa.ccbcbeeffa.ccccbeeffa.dccebbefaa.gcgeeeeffa.ggggeifffa.ggigiijjff.ggigiijjjh.ggiiiiiijj.ggiiiiijjj',
   'aaaaaccccc.baaaaccccc.dddacceeee.dddaffeeee.gdgfffeeee.gggffffjee.ggiffijjhh.giiiiijjjh.iiiijjjjjj.iiijjjjjjj',
   'bbaaaaafff.bbbaaadfcc.bbaaaadfcf.bbaaaddfff.ebbggddffj.iihgdddffj.ihhgggfffj.ihhhggggjj.iihggjjjjj.hhhgjjjjjj',
+  'bbbccccedda.bcccccceddd.iccccceeddd.iiccfeeeede.iifffeeeeee.iihfhhheggg.ihhhhhheggg.ihhhhhhhhgg.iikhhjhhhhg.iikhhjhhjjj.ikkhjjjjjjj',
+  'daaaabbbccf.ddaacbbcccf.ddaacccccff.ddeagcccfff.ddeegggffff.hhhhgggffjf.hhhggggffjj.hhhggiifjjj.hhgggiiijjj.hhgggiijjjj.khgggiijjjj',
+  'bbbgggcccda.bbbgggfcddd.bbggggfcccd.ebggfffccdd.eegggfccchd.egggffchchh.eggggiihhhh.eggigiiihhh.egiiiiiihhh.eiiiiijjjjj.kiiiijjjjjj',
+  'cbbbbaaaaag.ccdbdaaaegg.cddddaaeegg.cddiiaaeggg.cddiiieeggg.ffdiiieeggg.fddiiieejgj.fffiiihjjgj.fkiiikkjjjj.fkkikkkjjjj.kkkkkkkjjjj',
+  'bbbaaacccff.bbbbdddccff.bbddddcchff.bddddddchhf.eeddddddhff.eejddddhhfh.gejddddkhhh.jjjjjjjkkkh.jjjjjjkikhh.jjjkkkkkkkk.jjjjjjjkkkk',
+  'aaaaaccbbbe.aaaaaccbbbe.ddaccccbbbe.dhhccgcbeee.hhhgggfbkek.hhggggfbkkk.hgggigibkkk.hhjgiiibkkk.hhjggiiikkk.jjjggiikkkk.jjggiiikkkk',
+  'bbbbbbbbacc.ddbbdbbbccc.ddddddbbcec.ddddffgeeee.ddhdffggeej.hhhffhhgjjj.hfffhhggjjj.hhhhhggjjjj.hhhihgjjjjj.hhhhhggjjjj.khhhhgjjjjj',
+  'ccaafbbbbbb.cccffbbbbbb.ecefffffddd.eeefffffhhd.geefffffhhh.ggfffiijhhh.ggffiiijjhh.fgffiiijjhj.fgffkiijjjj.ffffkijjjjj.fffkkkjjjjj',
+  'ddccebbaaaa.ddcceebbbaa.ddceeeebbff.ddgeeeebbff.iigggeehhff.iigggeeehff.iiiggieehjf.iiiigiehhjj.iiiigiiihhj.kiiggiiihhj.kkiiiiiihjj',
+  'bbbbbcffadd.bbbcccfffdd.bbeccffffdd.eeeccfcfddd.eeeecccffhh.geecciffjhh.ggeeiiijjhh.geeiiijjjjh.geeiiiiijjj.ggiiiijjjjj.kiiiijjjjjj',
+  'bbabbbbbccc.dbbbbfbbccc.dddddfgbgcc.hhdddfgggee.hddddfgggge.hhdhffggggj.hhhhfiigggj.hkhhkiiigjj.kkhhkkiigjj.kkkhkkiijjj.kkkkkkiiijj',
+  'aaaaacccbbb.adaccccbbfb.addddcccffb.eeedddccfbb.eidddgggfff.iidggggffjf.iigggggfjjf.iiihhgggjff.kiiiggjjjjj.kkiggggjjjj.kkgggggjjjj',
+  'aaceebbbbbd.aaceebddddd.acceeeddddd.acfegeeggdd.fffegeggghd.fjjjgeggghh.jjjjgggiihh.jjjjjgiiikh.jjjjjiiikkk.jjjjjikkkkk.jjjjjikkkkk',
+  'ffffaaccccc.fffaaabcccc.fffagaacecc.ffddggeceic.ffgdggeeeij.fhggggggiij.hhggiiiiiij.hhggiiiiijj.hggiiiiijjj.hgiiiiijjij.hgggkkiiiii',
+  'bbcceaaaddd.bbbceeadddd.bbbcceedddd.hbccceefddd.hhhheeiffff.hjjeeiiffgg.hjjiiiffggg.hhjiiiifffg.hjjiiiiffgg.hjjjiiiiiii.kjjjiiiiiii',
+  'bccccccccaa.bbccccceaaa.bdcccceeega.ddddccceegg.dddffcfeegg.dddfffffggh.ddjiiiifggh.jjjiiiiiigh.jjiiiiiiiii.jjjiiiiiiii.kjjiiiiiiii',
+  'dddbbbbccca.hddddbbcccc.hdddddccecc.hhffddeeeec.hhffffeiggc.hhffffiiggg.hhhhiiiigig.hhiiiiiiiig.hhkiiiiiigg.hjkiiiiiiig.kkkkkkiiiig',
+  'eecccaaaaaa.eecccbaaaaa.eecgccddddd.eeggdddhdhi.egggffhhdhi.ggggffhhhhi.ggjgghhhhhi.jjjjjjjihii.jjjjjiiiiii.jjjjjjjjkkk.jjjjjjjjkkk',
+  'bbbbdcceeae.bbbbdcceeee.bbbddccceee.fffhdceeeee.ffhhgeegeej.ffhhggggijj.ffhgggiiijj.hhhggiiiijj.hhiiiiijjjj.hhiiiijjjjj.khhiiiijjjj',
+  'dddbbbbbace.ddbbbbbbace.dddbbbbbgce.dddbfbgbgee.iffffbgggee.iiffggggheh.iiiggghhhhh.ijjgjjhhhhh.iijjjjjhhhh.iijjjjhhhhh.kijjjjjhhhh',
 ];

@@ -8,13 +8,14 @@ import {
   type Grid,
   gridToString,
   isRegionConnected,
+  LEVEL_COUNT,
   MAX_SIZE,
   MIN_SIZE,
   sideNeighbors,
 } from './rules.ts';
 
 /** Premier niveau de chaque taille de grille, de `MIN_SIZE` à `MAX_SIZE`. */
-const SIZE_STARTS = [1, 11, 26, 46, 66, 86] as const;
+const SIZE_STARTS = [1, 11, 26, 46, 66, 86, 121] as const;
 
 /** Grilles candidates par niveau : la plus difficile est retenue vers la fin de chaque palier de taille. */
 const CANDIDATES = 5;
@@ -27,6 +28,11 @@ const LAST_TIER_LEVEL = 100;
 
 /** Niveaux par grille candidate ajoutée au vivier après `LAST_TIER_LEVEL`. */
 const TAIL_CANDIDATES_STEP = 4;
+
+/** Dernière page : grilles de la plus grande taille, avec un vivier qui s'élargit de niveau en niveau. */
+const HARD_START = 121;
+const HARD_CANDIDATES = 10;
+const HARD_CANDIDATES_END = 18;
 
 /** Retouches au plus d'une grille pour qu'elle n'ait qu'une solution, avant d'en recommencer une autre. */
 const MAX_TWEAKS = 400;
@@ -45,10 +51,17 @@ function stepProgress(level: number): number {
   return end === start ? 1 : (level - start) / (end - start);
 }
 
-/** Grilles candidates d'un niveau : cinq dans les paliers, davantage au-delà pour que la difficulté monte encore. */
+/**
+ * Grilles candidates d'un niveau : cinq dans les paliers, davantage au-delà pour que la difficulté monte encore, et
+ * un vivier qui s'élargit franchement sur la dernière page, où seule la plus difficile est retenue.
+ */
 function candidateCount(level: number): number {
-  if (level <= LAST_TIER_LEVEL) return CANDIDATES;
-  return CANDIDATES + Math.ceil((level - LAST_TIER_LEVEL) / TAIL_CANDIDATES_STEP);
+  if (level < HARD_START) {
+    if (level <= LAST_TIER_LEVEL) return CANDIDATES;
+    return CANDIDATES + Math.ceil((level - LAST_TIER_LEVEL) / TAIL_CANDIDATES_STEP);
+  }
+  const progress = (level - HARD_START) / (LEVEL_COUNT - HARD_START);
+  return Math.round(HARD_CANDIDATES + progress * (HARD_CANDIDATES_END - HARD_CANDIDATES));
 }
 
 /** Rang de la grille retenue : du plus facile au plus difficile dans un palier, la plus difficile au-delà. */

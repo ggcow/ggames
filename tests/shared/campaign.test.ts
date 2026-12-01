@@ -25,9 +25,9 @@ describe('campagne : clés', () => {
     expect(keys.sort(campaignCompareKeys)).toEqual(['c:1', 'c:2', 'c:10', 'c:100', 'c:101', 'x:a', 'x:b']);
     expect(campaignCompareKeys('c:3', 'c:3')).toBe(0);
     expect(campaignCompareKeys('x:a', 'x:a')).toBe(0);
-    // Une campagne de 120 niveaux range ses derniers numéros dans l'ordre des niveaux.
-    expect(campaignCompareKeys('c:99', 'c:110', 120)).toBeLessThan(0);
-    expect(campaignCompareKeys('c:110', 'c:120', 120)).toBeLessThan(0);
+    // Une campagne de 140 niveaux range ses derniers numéros dans l'ordre des niveaux.
+    expect(campaignCompareKeys('c:99', 'c:110', 140)).toBeLessThan(0);
+    expect(campaignCompareKeys('c:110', 'c:140', 140)).toBeLessThan(0);
   });
 });
 
@@ -79,11 +79,11 @@ describe('campagne : progression', () => {
     expect(campaignIsUnlocked('c:21', all)).toBe(true);
   });
 
-  it('suit aussi une campagne plus longue, comme les 120 niveaux de Pandas', () => {
-    const all = new Set(Array.from({ length: 120 }, (_, i) => campaignKey(i + 1)));
-    expect(parseCampaignKey('c:120', 120)).toBe(120);
-    expect(parseCampaignKey('c:121', 120)).toBeNull();
-    expect(campaignFrontier(all, 120)).toBe(120);
-    expect(campaignIsUnlocked('c:120', all, 120)).toBe(true);
+  it('suit aussi une campagne plus longue, comme les 140 niveaux de Pandas', () => {
+    const all = new Set(Array.from({ length: 140 }, (_, i) => campaignKey(i + 1)));
+    expect(parseCampaignKey('c:140', 140)).toBe(140);
+    expect(parseCampaignKey('c:141', 140)).toBeNull();
+    expect(campaignFrontier(all, 140)).toBe(140);
+    expect(campaignIsUnlocked('c:140', all, 140)).toBe(true);
   });
 });

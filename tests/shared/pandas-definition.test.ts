@@ -72,10 +72,11 @@ describe('définition', () => {
   it('donne la grille de chaque niveau de la campagne', () => {
     expect(levelGrid(1)?.size).toBe(5);
     expect(levelGrid(100)?.size).toBe(10);
-    expect(levelGrid(LEVEL_COUNT)?.size).toBe(10);
+    expect(levelGrid(121)?.size).toBe(11);
+    expect(levelGrid(LEVEL_COUNT)?.size).toBe(11);
     expect(levelGrid(LEVEL_COUNT + 1)).toBeNull();
     expect(startGrid('c:1')).toEqual(levelGrid(1));
-    expect(startGrid('c:120')).toEqual(levelGrid(LEVEL_COUNT));
+    expect(startGrid('c:140')).toEqual(levelGrid(LEVEL_COUNT));
     expect(startGrid('x:1')).toBeNull();
   });
 
@@ -86,7 +87,8 @@ describe('définition', () => {
       );
     expect(pandas.isValidKey('c:1')).toBe(true);
     expect(pandas.isValidKey('c:120')).toBe(true);
-    expect(pandas.isValidKey('c:121')).toBe(false);
+    expect(pandas.isValidKey('c:140')).toBe(true);
+    expect(pandas.isValidKey('c:141')).toBe(false);
     expect(OPEN_LEVELS).toBe(3);
     expect(open([])).toEqual([1, 2, 3]);
     expect(open([1, 2])).toEqual([1, 2, 3, 4, 5]);
@@ -100,7 +102,7 @@ describe('définition', () => {
     ]);
     expect(open([2, 3, 4, 6])).toEqual([1, 2, 3, 4, 5, 6, 7]);
     expect(open(Array.from({ length: LEVEL_COUNT - 1 }, (_, i) => i + 1))).toHaveLength(LEVEL_COUNT);
-    expect(pandas.isUnlocked('c:121', new Set())).toBe(false);
+    expect(pandas.isUnlocked('c:141', new Set())).toBe(false);
   });
 
   it('bloque un niveau trente minutes après une défaite', () => {
