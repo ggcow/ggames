@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.37](https://github.com/ggcow/ggames/compare/v0.5.36...v0.5.37) (2026-12-01)
+
+### Fonctionnalités
+
+* **pandas:** ajouter une septième page de grilles 11 × 11 ([9908238](https://github.com/ggcow/ggames/commit/990823856a162aa579f1330991573327a6e14741))
+
 ## [0.5.36](https://github.com/ggcow/ggames/compare/v0.5.35...v0.5.36) (2026-11-28)
 
 ### Fonctionnalités
