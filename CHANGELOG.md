@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.40](https://github.com/ggcow/ggames/compare/v0.5.39...v0.5.40) (2026-12-01)
+
+### Corrections
+
+* **pandas:** encoder les replays des grilles 11 × 11 ([a18cd04](https://github.com/ggcow/ggames/commit/a18cd04673a39e08ad0ee0eec3b3ffdd1a998985))
+
 ## [0.5.39](https://github.com/ggcow/ggames/compare/v0.5.38...v0.5.39) (2026-12-01)
 
 ### Corrections
