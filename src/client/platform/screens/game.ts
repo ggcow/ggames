@@ -22,7 +22,9 @@ export function mountGame(host: HTMLElement, ctx: AppContext, game: ClientGame):
   const gridHost = h('div');
   const screen = chatScreen(ctx);
 
-  const others = () => ctx.live.presence.filter((p) => p.player !== ctx.me.id && p.game === gameId);
+  // La liste En ligne montre tous les joueurs connectés, quel que soit leur jeu : on rejoint un ami en partie
+  // depuis n'importe quelle page.
+  const others = () => ctx.live.presence.filter((p) => p.player !== ctx.me.id);
 
   const renderGrid = () => {
     if (!state) return;

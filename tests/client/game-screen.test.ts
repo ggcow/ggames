@@ -8,10 +8,37 @@ import { LiveClient } from '../../src/client/platform/live.ts';
 import { mountGame } from '../../src/client/platform/screens/game.ts';
 import { createLocalStore } from '../../src/client/platform/storage.ts';
 import { PLATFORM_STRINGS } from '../../src/client/platform/strings.ts';
-import type { Account, GameState } from '../../src/shared/platform/protocol.ts';
+import type { Account, GameState, Presence } from '../../src/shared/platform/protocol.ts';
 
 const me: Account = { id: 'abc123', name: 'Léa', created: 1, login: 'lea', avatar: '🐶' };
 const state: GameState = { players: [me], progress: [], records: {}, lockedUntil: {} };
+
+/** Connexion temps réel simulée : le test décide quand la présence arrive. */
+class FakeSocket extends EventTarget {
+  readyState: number = WebSocket.CONNECTING;
+
+  constructor() {
+    super();
+    sockets.push(this);
+  }
+
+  send(): void {}
+
+  close(): void {
+    this.readyState = WebSocket.CLOSED;
+  }
+
+  open(): void {
+    this.readyState = WebSocket.OPEN;
+    this.dispatchEvent(new Event('open'));
+  }
+
+  receive(data: unknown): void {
+    this.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(data) }));
+  }
+}
+
+const sockets: FakeSocket[] = [];
 
 /** Contexte réel, sans réseau : la page du jeu et le salon reçoivent leurs données par l'API simulée. */
 function context(navigate: (route: unknown) => void, game = state): AppContext {
@@ -20,9 +47,7 @@ function context(navigate: (route: unknown) => void, game = state): AppContext {
   );
   return {
     api,
-    live: new LiveClient(() => {
-      throw new Error('pas de connexion dans ce test');
-    }, 'ws://test'),
+    live: new LiveClient(() => new FakeSocket() as unknown as WebSocket, 'ws://test'),
     chat: new ChatStore(api, createLocalStore(null), me.id),
     installer: new Installer({ userAgent: '', standalone: true }),
     lang: 'fr',
@@ -61,6 +86,27 @@ describe('page d’un jeu', () => {
     expect(titles('.side-bar')).toEqual([PLATFORM_STRINGS.fr.online, PLATFORM_STRINGS.fr.players]);
     expect(titles('.screen-content')).toEqual([PLATFORM_STRINGS.fr.levels]);
     expect(host.querySelector('.screen-content .level')).not.toBeNull();
+    screen.dispose?.();
+  });
+
+  it('montre dans En ligne les joueurs des autres jeux, et les rejoint', async () => {
+    const navigate = vi.fn();
+    const ctx = context(navigate);
+    ctx.live.connect('tok');
+    const socket = sockets.at(-1);
+    if (!socket) throw new Error('pas de connexion');
+    socket.open();
+    const friend: Presence = { player: 'other1', name: 'Tom', game: 'pandas', key: 'c:3', state: null, value: 0 };
+    socket.receive({ type: 'presence', online: [friend] });
+
+    const host = document.createElement('div');
+    const screen = mountGame(host, ctx, fiolesClient);
+    await vi.waitFor(() => expect(host.querySelector('.level')).not.toBeNull());
+    const chip = host.querySelector<HTMLButtonElement>('.online-chip');
+    expect(chip?.textContent).toContain('Tom');
+    expect(chip?.classList.contains('joinable')).toBe(true);
+    chip?.click();
+    expect(navigate).toHaveBeenCalledWith({ name: 'play', game: 'pandas', key: 'c:3' });
     screen.dispose?.();
   });
 
