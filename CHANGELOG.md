@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.41](https://github.com/ggcow/ggames/compare/v0.5.40...v0.5.41) (2026-12-02)
+
+### Fonctionnalités
+
+* **platform:** montrer tous les joueurs en ligne sur la page d'un jeu ([50b3ee1](https://github.com/ggcow/ggames/commit/50b3ee18e0e5e769463a7ec8a2715c27a339f71d))
+* **platform:** reprendre une partie en cours ([ae778c6](https://github.com/ggcow/ggames/commit/ae778c60a499315e4bccc54db496b6b352b31c93))
+
 ## [0.5.40](https://github.com/ggcow/ggames/compare/v0.5.39...v0.5.40) (2026-12-01)
 
 ### Corrections
