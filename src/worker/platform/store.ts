@@ -15,6 +15,7 @@ import type {
   RecordEntry,
   Run,
   RunSummary,
+  SavedRun,
   VoiceNote,
 } from '../../shared/platform/protocol.ts';
 
@@ -46,6 +47,7 @@ type RunRow = {
   ended: number;
 };
 type RunWithReplayRow = RunRow & { replay: string };
+type SavedRunRow = { duration_ms: number; replay: string };
 type ProgressRow = { player: string; completed: number; runs: number; play_time: number; last_played: number };
 type RecordRow = { key: string; player: string; value: number; run: string };
 type KeyRow = {
@@ -299,6 +301,37 @@ export class PlatformStore {
   findRunSummary(id: string): RunSummary | null {
     const row = this.sql.exec<RunRow>(`SELECT ${RUN_COLUMNS} FROM runs WHERE id = ?`, id).toArray()[0];
     return row ? toRunSummary(row) : null;
+  }
+
+  /** Partie en cours d'un joueur sur une clé, ou `null`. */
+  findSavedRun(player: PlayerId, game: GameId, key: string): SavedRun | null {
+    const row = this.sql
+      .exec<SavedRunRow>(
+        'SELECT duration_ms, replay FROM saved_runs WHERE player = ? AND game = ? AND key = ?',
+        player,
+        game,
+        key,
+      )
+      .toArray()[0];
+    return row ? { durationMs: row.duration_ms, replay: row.replay } : null;
+  }
+
+  saveRunState(player: PlayerId, game: GameId, key: string, durationMs: number, replay: string, updated: number): void {
+    this.sql.exec(
+      `INSERT INTO saved_runs (player, game, key, replay, duration_ms, updated) VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT (player, game, key) DO UPDATE SET replay = excluded.replay,
+         duration_ms = excluded.duration_ms, updated = excluded.updated`,
+      player,
+      game,
+      key,
+      replay,
+      durationMs,
+      updated,
+    );
+  }
+
+  deleteSavedRun(player: PlayerId, game: GameId, key: string): void {
+    this.sql.exec('DELETE FROM saved_runs WHERE player = ? AND game = ? AND key = ?', player, game, key);
   }
 
   /** Meilleure partie gagnée de chaque joueur, pour chaque clé (ou une seule clé). */

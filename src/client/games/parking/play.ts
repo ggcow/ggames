@@ -2,7 +2,12 @@
 // Chaque action est mémorisée pour produire le replay envoyé au serveur.
 
 import { countMoves } from '../../../shared/games/moves.ts';
-import { encodeActions, type ParkingAction } from '../../../shared/games/parking/definition.ts';
+import {
+  decodeActions,
+  encodeActions,
+  type ParkingAction,
+  playActions,
+} from '../../../shared/games/parking/definition.ts';
 import { type Board, boardToString, isSolved, type Slide, slide } from '../../../shared/games/parking/rules.ts';
 import { h } from '../../platform/dom.ts';
 import { frameBadge, frameButton, mountPuzzleFrame } from '../puzzle-frame.ts';
@@ -11,6 +16,8 @@ import type { ParkingStrings } from './strings.ts';
 
 export interface ParkingPlayOptions {
   start: Board;
+  /** Replay d'une partie en cours à reprendre. */
+  resume?: string;
   strings: ParkingStrings;
   onProgress(update: { state: string; value: number; replay: string }): void;
   onWin(replay: string): void;
@@ -22,6 +29,24 @@ export function mountParkingPlay(host: HTMLElement, options: ParkingPlayOptions)
   let actions: ParkingAction[] = [];
   let history: Board[] = [];
   let finished = false;
+
+  if (options.resume) {
+    const resumed = decodeActions(options.resume);
+    const states = resumed ? playActions(options.start, resumed) : null;
+    const last = states?.[states.length - 1];
+    if (resumed && states && last) {
+      actions = resumed;
+      board = last;
+      resumed.forEach((action, index) => {
+        if (action.type === 'undo') history.pop();
+        else {
+          const before = states[index];
+          if (before) history.push(before);
+        }
+      });
+      finished = isSolved(board);
+    }
+  }
 
   const counter = frameBadge();
   const restart = frameButton(strings.restart, () => reset());

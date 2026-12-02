@@ -44,6 +44,7 @@ export const bouquetsClient: ClientGame = {
     }
     return mountBouquetsPlay(host, {
       start,
+      ...(ctx.resume === undefined ? {} : { resume: ctx.resume }),
       strings: BOUQUETS_STRINGS[ctx.lang],
       onProgress: ctx.progress,
       onWin: (replay) => ctx.finish({ status: 'won', replay }),

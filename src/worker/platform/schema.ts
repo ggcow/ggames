@@ -148,6 +148,19 @@ const MIGRATIONS: readonly string[] = [
   `
   DELETE FROM runs WHERE game = 'pandas' AND status = 'won' AND value > 0;
   `,
+  // Une partie quittée en cours n'est plus une partie abandonnée : son replay est conservé pour la reprendre,
+  // une seule fois par joueur et par clé.
+  `
+  CREATE TABLE saved_runs (
+    player TEXT NOT NULL REFERENCES players(id),
+    game TEXT NOT NULL,
+    key TEXT NOT NULL,
+    replay TEXT NOT NULL,
+    duration_ms INTEGER NOT NULL,
+    updated INTEGER NOT NULL,
+    PRIMARY KEY (player, game, key)
+  );
+  `,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

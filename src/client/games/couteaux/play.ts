@@ -2,7 +2,7 @@
 // Il s'y plante, ou rebondit sur un couteau déjà planté et coûte une vie ; la troisième erreur perd la partie.
 // Le pas de chaque lancer forme le replay envoyé au serveur, qui en déduit les mêmes couteaux plantés.
 
-import { encodeThrows } from '../../../shared/games/couteaux/definition.ts';
+import { decodeThrows, encodeThrows, playThrows } from '../../../shared/games/couteaux/definition.ts';
 import {
   canThrow,
   FLIGHT_TICKS,
@@ -14,6 +14,7 @@ import {
   rotationOf,
   START,
   type Throws,
+  TICK_MS,
   throwKnife,
 } from '../../../shared/games/couteaux/rules.ts';
 import { h } from '../../platform/dom.ts';
@@ -36,6 +37,8 @@ export interface CouteauxPlayOptions {
   level: Level;
   /** Numéro du niveau, diffusé avec l'état de la partie. */
   number: number;
+  /** Replay d'une partie en cours à reprendre. */
+  resume?: string;
   strings: CouteauxStrings;
   onProgress(update: { state: string; value: number; replay: string }): void;
   onWin(replay: string): void;
@@ -80,6 +83,21 @@ export function mountCouteauxPlay(host: HTMLElement, options: CouteauxPlayOption
   const stage: Stage = mountStage(table, level, stageSide((host.clientWidth || window.innerWidth) - 16));
   stage.root.setAttribute('role', 'button');
   stage.root.setAttribute('aria-label', strings.target);
+
+  if (options.resume) {
+    const resumed = decodeThrows(options.resume);
+    const states = resumed ? playThrows(level, resumed) : null;
+    const last = states?.[states.length - 1];
+    const lastTick = resumed?.[resumed.length - 1];
+    if (resumed && last && lastTick !== undefined && !isWon(level, last) && !isLost(last)) {
+      ticks = resumed;
+      throws = last;
+      shown = last;
+      for (const angle of last.planted) plantKnife(stage, angle);
+      // La planète reprend sa rotation au dernier lancer, sans rattraper le temps passé hors de la partie.
+      startedAt = clock.now() - lastTick * TICK_MS;
+    }
+  }
 
   const finished = () => isWon(level, throws) || isLost(throws);
 

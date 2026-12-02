@@ -56,6 +56,7 @@ export const couteauxClient: ClientGame = {
     return mountCouteauxPlay(host, {
       level,
       number,
+      ...(ctx.resume === undefined ? {} : { resume: ctx.resume }),
       strings: COUTEAUX_STRINGS[ctx.lang],
       onProgress: ctx.progress,
       onWin: (replay) => ctx.finish({ status: 'won', replay }),

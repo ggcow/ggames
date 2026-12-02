@@ -21,6 +21,8 @@ aussi l'ajouter à l'écran d'accueil pour jouer en plein écran.
 - En partie, ton plateau occupe le bas de l'écran ; au-dessus, les plateaux des autres joueurs en petit.
   Après une victoire, Rejouer relance le même niveau pour améliorer ton score. Aux Pandas, un niveau perdu se
   bloque trente minutes.
+- Quitter un niveau en cours ne perd pas la partie : rouvrir le niveau reprend le plateau là où tu l'as laissé,
+  temps déjà passé compris. Une course rejointe chez un ami n'est pas conservée.
 - Sur la grille, chaque joueur qui a déjà joué apparaît sur son niveau (celui qu'il joue s'il est en ligne).
 - La progression de chacun (niveaux réussis, parties, temps de jeu), les classements et le replay des parties
   gagnées sur les niveaux que tu as toi-même réussis. À égalité, même rang, et le suivant prend le rang

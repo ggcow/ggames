@@ -207,6 +207,20 @@ describe('partie', () => {
     expect(onProgress).toHaveBeenLastCalledWith({ state: data, value: 0, replay: '' });
   });
 
+  it('reprend une partie en cours depuis son replay', () => {
+    const host = document.createElement('div');
+    const onProgress = vi.fn();
+    const first = solve(start)?.find((action) => action.type === 'pour');
+    if (!first) throw new Error('premier coup attendu');
+    const replay = encodeActions([first]);
+    mountFiolesPlay(host, { start, resume: replay, strings: FIOLES_STRINGS.fr, onProgress, onWin: vi.fn() });
+    expect(host.querySelector('.counter')?.textContent).toBe('1 coup');
+    expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 1, replay }));
+    const [, undo] = [...host.querySelectorAll<HTMLButtonElement>('.controls button')];
+    undo?.click();
+    expect(host.querySelector('.counter')?.textContent).toBe('0 coups');
+  });
+
   it('place le compteur sur le plateau et les boutons dessous, sans rangée à part', () => {
     const host = document.createElement('div');
     mountFiolesPlay(host, { start, strings: FIOLES_STRINGS.fr, onProgress: vi.fn(), onWin: vi.fn() });

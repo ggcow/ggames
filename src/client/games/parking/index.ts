@@ -43,6 +43,7 @@ export const parkingClient: ClientGame = {
     }
     return mountParkingPlay(host, {
       start,
+      ...(ctx.resume === undefined ? {} : { resume: ctx.resume }),
       strings: PARKING_STRINGS[ctx.lang],
       onProgress: ctx.progress,
       onWin: (replay) => ctx.finish({ status: 'won', replay }),

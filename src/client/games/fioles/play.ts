@@ -1,7 +1,12 @@
 // Partie de Fioles : sélection, versement, annulation, détection de victoire.
 // Chaque action est mémorisée pour produire le replay envoyé au serveur.
 
-import { encodeActions, type FiolesAction } from '../../../shared/games/fioles/definition.ts';
+import {
+  decodeActions,
+  encodeActions,
+  type FiolesAction,
+  playActions,
+} from '../../../shared/games/fioles/definition.ts';
 import {
   type Board,
   boardToString,
@@ -19,6 +24,8 @@ import type { FiolesStrings } from './strings.ts';
 
 export interface FiolesPlayOptions {
   start: ReadonlyBoard;
+  /** Replay d'une partie en cours à reprendre. */
+  resume?: string;
   strings: FiolesStrings;
   onProgress(update: { state: string; value: number; replay: string }): void;
   onWin(replay: string): void;
@@ -31,6 +38,24 @@ export function mountFiolesPlay(host: HTMLElement, options: FiolesPlayOptions): 
   let history: Board[] = [];
   let selected = -1;
   let finished = false;
+
+  if (options.resume) {
+    const resumed = decodeActions(options.resume);
+    const states = resumed ? playActions(cloneBoard(options.start), resumed) : null;
+    const last = states?.[states.length - 1];
+    if (resumed && states && last) {
+      actions = resumed;
+      board = last;
+      resumed.forEach((action, index) => {
+        if (action.type === 'undo') history.pop();
+        else {
+          const before = states[index];
+          if (before) history.push(cloneBoard(before));
+        }
+      });
+      finished = isSolved(board);
+    }
+  }
 
   const counter = frameBadge();
   const restart = frameButton(strings.restart, () => reset());

@@ -5,6 +5,7 @@ import type {
   RaceVoiceRead,
   ReactionNotice,
   RecordEntry,
+  SavedRun,
 } from '../../../shared/platform/protocol.ts';
 import { denseRanks, recordStanding } from '../../../shared/platform/ranking.ts';
 import { findReaction, REACTIONS } from '../../../shared/platform/reactions.ts';
@@ -26,6 +27,9 @@ const PODIUM_SIZE = 3;
 
 /** Avatars montrés au plus dans le badge du record quand plusieurs joueurs le partagent. */
 const BADGE_HOLDERS = 3;
+
+/** Délai avant d'enregistrer une partie en cours, pour ne pas écrire à chaque coup. */
+const SAVE_DELAY_MS = 1500;
 
 /**
  * Record de la clé en badge compact pour l'en-tête : avatars de ses détenteurs (plusieurs à égalité) et score,
@@ -139,6 +143,10 @@ export function mountPlay(host: HTMLElement, ctx: AppContext, game: ClientGame, 
   let pending: { replay: string; value: number } | null = null;
   /** Course rejointe sur un niveau que sa propre progression n'ouvre pas : fixé au chargement de la partie. */
   let joined = false;
+  let saveTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Écritures de la partie en cours, sérialisées pour qu'un enregistrement ne double jamais la partie finie. */
+  let saveQueue: Promise<unknown> = Promise.resolve();
+  let lastSavedReplay = '';
 
   const format = game.formatValue;
   const bestPossible = game.definition.bestPossible(key);
@@ -401,35 +409,73 @@ export function mountPlay(host: HTMLElement, ctx: AppContext, game: ClientGame, 
     replaceChildren(liveHost, renderLiveBoards(others, ctx, gameId));
   };
 
-  const submitAbandon = () => {
-    if (!pending || pending.value === 0) return;
-    const replay = pending.replay;
-    pending = null;
-    void api
-      .submitRun(gameId, { key, status: 'abandoned', durationMs: Date.now() - started, replay })
+  /**
+   * Enregistre la partie en cours, ou l'efface si le joueur est revenu au départ. Les écritures passent par une
+   * file : la partie finie est envoyée après la dernière sauvegarde, et le serveur efface alors la sauvegarde.
+   */
+  const saveNow = () => {
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+    }
+    if (!pending || joined || pending.replay === lastSavedReplay) return;
+    const { replay } = pending;
+    lastSavedReplay = replay;
+    const durationMs = Date.now() - started;
+    saveQueue = saveQueue
+      .then(async () => {
+        if (replay === '') await api.clearSavedRun(gameId, key);
+        else await api.saveRun(gameId, key, { durationMs, replay });
+      })
       .catch(() => undefined);
   };
 
-  const start = () => {
+  const scheduleSave = () => {
+    if (joined || saveTimer) return;
+    saveTimer = setTimeout(() => {
+      saveTimer = null;
+      saveNow();
+    }, SAVE_DELAY_MS);
+  };
+
+  const start = (saved: SavedRun | null = null) => {
     unmountGame?.();
-    started = Date.now();
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+    }
+    started = saved ? Date.now() - saved.durationMs : Date.now();
     pending = null;
+    lastSavedReplay = saved?.replay ?? '';
     unmountGame = game.mountPlay(boardHost, {
       key,
       lang: ctx.lang,
+      ...(saved ? { resume: saved.replay } : {}),
       progress: ({ state, value, replay }) => {
         pending = { replay, value };
         ctx.live.setActivity({ type: 'activity', game: gameId, key, state, value });
+        scheduleSave();
       },
       finish: ({ status, replay }) => {
         pending = null;
-        api
-          .submitRun(gameId, { key, status, durationMs: Date.now() - started, replay })
+        if (saveTimer) {
+          clearTimeout(saveTimer);
+          saveTimer = null;
+        }
+        const durationMs = Date.now() - started;
+        saveQueue = saveQueue
+          .then(() => api.submitRun(gameId, { key, status, durationMs, replay }))
           .then(({ run, records }) => showResult(status === 'won', run.value, records))
           .catch((error: unknown) => toast(errorMessage(error, t)));
       },
     });
   };
+
+  const onHide = () => {
+    if (document.visibilityState === 'hidden') saveNow();
+  };
+  document.addEventListener('visibilitychange', onHide);
+  window.addEventListener('pagehide', saveNow);
 
   /** Classement de la clé, affiché seulement pour un jeu qui a des scores. */
   const leaderboard = (records: RecordEntry[], value: number): Child[] => {
@@ -534,9 +580,8 @@ export function mountPlay(host: HTMLElement, ctx: AppContext, game: ClientGame, 
     );
 
   const load = () =>
-    api
-      .game(gameId)
-      .then((state: GameState) => {
+    Promise.all([api.game(gameId), api.savedRun(gameId, key).catch(() => null)])
+      .then(([state, saved]: [GameState, SavedRun | null]) => {
         const first = view === null;
         view = createGameView(state, ctx.me.id, ctx.lang);
         renderRecord();
@@ -561,7 +606,7 @@ export function mountPlay(host: HTMLElement, ctx: AppContext, game: ClientGame, 
           boardHost,
         );
         renderLive();
-        start();
+        start(saved && saved.replay !== '' && !joined ? saved : null);
         const startedAt = Date.now();
         void api
           .raceVoices(gameId, key)
@@ -587,9 +632,11 @@ export function mountPlay(host: HTMLElement, ctx: AppContext, game: ClientGame, 
     onRaceVoiceGone: hideRaceVoice,
     dispose: () => {
       disposed = true;
+      saveNow();
       recorder?.dispose();
       voicePlayer.dispose();
-      submitAbandon();
+      document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('pagehide', saveNow);
       unmountGame?.();
       closeReactions?.();
       for (const timer of reactionTimers) clearTimeout(timer);

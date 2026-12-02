@@ -127,6 +127,25 @@ describe('partie', () => {
     expect([...host.querySelectorAll('.controls button')].map((button) => button.textContent)).toEqual([fr.restart]);
   });
 
+  it('reprend une partie en cours depuis son replay', () => {
+    const host = document.createElement('div');
+    const first = solution[0];
+    if (first === undefined) throw new Error('solution attendue');
+    const replay = encodeActions([first]);
+    const onProgress = vi.fn();
+    const unmount = mountPandasPlay(host, {
+      grid,
+      resume: replay,
+      strings: fr,
+      onProgress,
+      onWin: vi.fn(),
+      onLose: vi.fn(),
+    });
+    expect(host.querySelectorAll('.pd-cell.panda')).toHaveLength(1);
+    expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 1, replay }));
+    unmount();
+  });
+
   it('met et enlève une croix d’un toucher, sans tentative', () => {
     const { host, onProgress } = mount();
     const calls = onProgress.mock.calls.length;

@@ -56,6 +56,8 @@ export interface LevelProgress {
 export interface PlayContext {
   key: string;
   lang: Lang;
+  /** Replay d'une partie en cours à reprendre ; absent pour une partie neuve. */
+  resume?: string;
   /** À appeler au montage puis après chaque action. `state` est diffusé aux autres joueurs connectés. */
   progress(update: { state: string; value: number; replay: string }): void;
   /** Fin de partie. La plateforme enregistre la partie et affiche le résultat. */

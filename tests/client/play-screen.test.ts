@@ -9,7 +9,8 @@ import { mountPlay } from '../../src/client/platform/screens/play.ts';
 import { createLocalStore } from '../../src/client/platform/storage.ts';
 import { PLATFORM_STRINGS } from '../../src/client/platform/strings.ts';
 import { closeModals } from '../../src/client/platform/ui.ts';
-import type { Account, GameState, Presence, SubmitRunResponse } from '../../src/shared/platform/protocol.ts';
+import { encodeActions as encodePandas } from '../../src/shared/games/pandas/definition.ts';
+import type { Account, GameState, Presence, SavedRun, SubmitRunResponse } from '../../src/shared/platform/protocol.ts';
 import { pandasLevel, pandasSolution } from '../support/pandas.ts';
 
 const me: Account = { id: 'abc123', name: 'Léa', created: 1, login: 'lea', avatar: '🐶' };
@@ -35,12 +36,32 @@ class StaticLive extends LiveClient {
   }
 }
 
-/** Contexte réel, sans réseau : l'API simulée sert la partie et accepte la victoire. */
-function context(navigate: (route: unknown) => void, online: readonly Presence[] = [], game = state): AppContext {
+/** Requête vue par l'API simulée, pour vérifier ce que l'écran enregistre. */
+interface RequestLog {
+  method: string;
+  path: string;
+  body: string | null;
+}
+
+/** Contexte réel, sans réseau : l'API simulée sert la partie, la sauvegarde et accepte la victoire. */
+function context(
+  navigate: (route: unknown) => void,
+  online: readonly Presence[] = [],
+  game = state,
+  saved: SavedRun | null = null,
+  requests: RequestLog[] = [],
+): AppContext {
   const api = new ApiClient(
-    vi.fn(async (input: string) => {
-      if (input === '/api/games/pandas') return new Response(JSON.stringify(game));
-      if (input === '/api/games/pandas/runs') return new Response(JSON.stringify(won));
+    vi.fn(async (input: string, init: RequestInit) => {
+      const path = new URL(input, 'https://test.local').pathname;
+      requests.push({ method: init.method ?? 'GET', path, body: init.body as string | null });
+      if (path === '/api/games/pandas') return new Response(JSON.stringify(game));
+      if (path === '/api/games/pandas/runs') return new Response(JSON.stringify(won));
+      if (path === '/api/games/pandas/saves/c%3A1') {
+        if (init.method === 'PUT') return new Response(JSON.stringify(JSON.parse(init.body as string)));
+        if (init.method === 'DELETE') return new Response(JSON.stringify(true));
+        return new Response(JSON.stringify(saved));
+      }
       return new Response(JSON.stringify([]));
     }),
   );
@@ -124,6 +145,42 @@ describe('fin de partie', () => {
     const buttons = [...document.querySelectorAll<HTMLButtonElement>('.modal-buttons button')];
     expect(buttons.map((button) => button.textContent)).toEqual(['← Retour']);
     expect(buttons[0]?.classList.contains('primary')).toBe(true);
+  });
+});
+
+describe('partie en cours', () => {
+  const solution = pandasSolution(pandasLevel(1));
+
+  it('reprend la grille conservée au lieu de repartir de zéro', async () => {
+    const first = solution[0];
+    if (first === undefined) throw new Error('solution attendue');
+    const replay = encodePandas([first]);
+    const host = document.createElement('div');
+    const requests: RequestLog[] = [];
+    mountPlay(host, context(vi.fn(), [], state, { durationMs: 5000, replay }, requests), pandasClient, 'c:1');
+    await settle();
+    expect(host.querySelectorAll('.pd-cell.panda')).toHaveLength(1);
+    expect(requests.some((request) => request.path === '/api/games/pandas/saves/c%3A1')).toBe(true);
+  });
+
+  it('enregistre la partie quittée en cours, sans la compter abandonnée', async () => {
+    const first = solution[0];
+    if (first === undefined) throw new Error('solution attendue');
+    const host = document.createElement('div');
+    const requests: RequestLog[] = [];
+    const screen = mountPlay(host, context(vi.fn(), [], state, null, requests), pandasClient, 'c:1');
+    await settle();
+    attemptAll(host, [first]);
+    screen.dispose?.();
+    await vi.waitFor(() =>
+      expect(requests.some((request) => request.method === 'PUT' && request.path.endsWith('/saves/c%3A1'))).toBe(true),
+    );
+    const put = requests.find((request) => request.method === 'PUT' && request.path.endsWith('/saves/c%3A1'));
+    expect(JSON.parse(put?.body ?? 'null')).toEqual({
+      durationMs: expect.any(Number),
+      replay: encodePandas([first]),
+    });
+    expect(requests.some((request) => request.path.endsWith('/runs'))).toBe(false);
   });
 });
 

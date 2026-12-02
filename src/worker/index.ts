@@ -25,6 +25,15 @@ interface Route {
 const ID = '([a-z0-9]{6,20})';
 const GAME = '([a-z][a-z0-9-]{1,30})';
 
+/** Clé de niveau dans l'URL, encodée par le client (`c%3A12`). */
+const decodeKey = (value: string | undefined): string => {
+  try {
+    return decodeURIComponent(value ?? '');
+  } catch {
+    return '';
+  }
+};
+
 /** Exige un corps JSON objet, sinon 400. */
 const withBody =
   (handler: (body: Record<string, unknown>, ...rest: Parameters<Handler>) => Promise<Response>): Handler =>
@@ -168,6 +177,25 @@ const ROUTE_TABLE: readonly Route[] = [
     method: 'GET',
     pattern: new RegExp(`^/api/games/${GAME}/players/${ID}$`),
     handler: async ({ world, token, params }) => toResponse(await world.getPlayerDetail(token, params[0], params[1])),
+  },
+  {
+    method: 'GET',
+    pattern: new RegExp(`^/api/games/${GAME}/saves/([^/]+)$`),
+    handler: async ({ world, token, params }) =>
+      toResponse(await world.getSavedRun(token, params[0], decodeKey(params[1]))),
+  },
+  {
+    method: 'PUT',
+    pattern: new RegExp(`^/api/games/${GAME}/saves/([^/]+)$`),
+    handler: withBody(async (b, { world, token, params }) =>
+      toResponse(await world.saveRun(token, params[0], decodeKey(params[1]), b['durationMs'], b['replay'])),
+    ),
+  },
+  {
+    method: 'DELETE',
+    pattern: new RegExp(`^/api/games/${GAME}/saves/([^/]+)$`),
+    handler: async ({ world, token, params }) =>
+      toResponse(await world.clearSavedRun(token, params[0], decodeKey(params[1]))),
   },
   {
     method: 'POST',

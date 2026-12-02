@@ -11,6 +11,7 @@ const world = () => (env.WORLD as DurableObjectNamespace<World>).getByName('main
 
 /** Remet la table `players` dans son état d'avant l'animal de chaque joueur. */
 const rewindAvatar = (sql: SqlStorage) => {
+  sql.exec('DROP TABLE saved_runs');
   sql.exec('DROP INDEX players_avatar');
   sql.exec('ALTER TABLE players DROP COLUMN avatar');
 };
@@ -46,6 +47,7 @@ describe('schéma', () => {
         'race_voice_recipients',
         'race_voices',
         'runs',
+        'saved_runs',
         'schema_version',
         'sessions',
         'voice_notes',
@@ -208,6 +210,7 @@ describe('schéma', () => {
       insert('run301', 'parking', 5);
       insert('run302', 'fioles', 5);
       insert('run303', 'pandas', 0);
+      sql.exec('DROP TABLE saved_runs');
       sql.exec('UPDATE schema_version SET version = 11');
       migrate(sql);
       const left = sql.exec<{ id: string }>('SELECT id FROM runs ORDER BY id').toArray();
@@ -234,7 +237,9 @@ describe('schéma', () => {
       insert('run402', 'pandas', 'won', 0);
       insert('run403', 'pandas', 'lost', 3);
       insert('run404', 'couteaux', 'won', 2);
-      sql.exec('UPDATE schema_version SET version = ?', SCHEMA_VERSION - 1);
+      sql.exec('DROP TABLE saved_runs');
+      // Version 12 : les migrations suivantes sont celle-ci (Pandas) puis la table des parties en cours.
+      sql.exec('UPDATE schema_version SET version = 12');
       migrate(sql);
       const left = sql.exec<{ id: string }>('SELECT id FROM runs ORDER BY id').toArray();
       expect(left.map((row) => row.id)).toEqual(['run402', 'run403', 'run404']);

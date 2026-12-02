@@ -168,6 +168,29 @@ describe('partie', () => {
     expect([...host.querySelectorAll('.controls button')].map((button) => button.textContent)).toEqual([fr.restart]);
   });
 
+  it('reprend une partie en cours depuis son replay', () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const clock = fakeClock();
+    const first = win[0];
+    if (first === undefined) throw new Error('lancer attendu');
+    const replay = encodeThrows([first]);
+    const onProgress = vi.fn();
+    const unmount = mountCouteauxPlay(host, {
+      level,
+      number: 1,
+      resume: replay,
+      strings: fr,
+      onProgress,
+      onWin: vi.fn(),
+      onLose: vi.fn(),
+      clock,
+    });
+    expect(planted(host)).toBe(1);
+    expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 1, replay }));
+    unmount();
+  });
+
   it('lance au toucher et plante le couteau à son arrivée seulement', () => {
     const { host, clock, tap, onProgress } = mount();
     const [first = 0] = win;

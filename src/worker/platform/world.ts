@@ -28,6 +28,7 @@ import {
   type RaceVoice,
   type Run,
   type RunStatus,
+  type SavedRun,
   type ServerMessage,
   type SessionResponse,
   type SubmitRunResponse,
@@ -441,9 +442,64 @@ export class World extends DurableObject<Env> {
     const run = this.verifiedRun(game, me, key, status, duration, replay);
     if (!run) return fail(400, 'invalid replay');
     this.store.insertRun(run);
+    this.store.deleteSavedRun(me.id, game.id, key);
     this.broadcast({ type: 'changed', game: game.id });
     const { replay: _replay, ...summary } = run;
     return ok({ run: summary, records: this.store.records(game.id, game.scoreOrder, key)[key] ?? [] });
+  }
+
+  /**
+   * Partie en cours d'un joueur sur une clé. Le replay a déjà été validé au moment de l'enregistrement : il se
+   * rejoue au chargement pour retrouver le plateau exact.
+   */
+  async getSavedRun(token: unknown, gameId: unknown, key: unknown): Promise<Result<SavedRun | null>> {
+    const me = await this.authenticate(token);
+    if (!me) return unauthorized();
+    const game = findGame(gameId);
+    if (!game) return unknownGame();
+    if (typeof key !== 'string' || !game.isValidKey(key)) return fail(400, 'invalid key');
+    return ok(this.store.findSavedRun(me.id, game.id, key));
+  }
+
+  /**
+   * Conserve une partie en cours, sans l'enregistrer comme jouée : elle sera reprise au prochain chargement du
+   * niveau. Un replay vide efface la partie conservée. Une partie déjà gagnée n'a rien à reprendre.
+   */
+  async saveRun(
+    token: unknown,
+    gameId: unknown,
+    key: unknown,
+    durationMs: unknown,
+    replay: unknown,
+  ): Promise<Result<SavedRun>> {
+    const me = await this.authenticate(token);
+    if (!me) return unauthorized();
+    const game = findGame(gameId);
+    if (!game) return unknownGame();
+    const duration = parseDuration(durationMs);
+    if (typeof key !== 'string' || !game.isValidKey(key) || duration === null) return fail(400, 'invalid run');
+    if (typeof replay !== 'string' || replay.length > LIMITS.replay) return fail(400, 'invalid run');
+    if (!this.canPlay(game, me.id, key)) return fail(403, 'locked');
+    if (this.lockedUntil(game, me.id, Date.now() - duration)[key] !== undefined) return fail(403, 'cooldown');
+    if (replay === '') {
+      this.store.deleteSavedRun(me.id, game.id, key);
+      return ok({ durationMs: duration, replay });
+    }
+    const outcome = game.replay(key, replay);
+    if (!outcome || outcome.finished) return fail(400, 'invalid replay');
+    this.store.saveRunState(me.id, game.id, key, duration, replay, Date.now());
+    return ok({ durationMs: duration, replay });
+  }
+
+  /** Efface la partie en cours d'un joueur sur une clé, par exemple quand il recommence à zéro. */
+  async clearSavedRun(token: unknown, gameId: unknown, key: unknown): Promise<Result<true>> {
+    const me = await this.authenticate(token);
+    if (!me) return unauthorized();
+    const game = findGame(gameId);
+    if (!game) return unknownGame();
+    if (typeof key !== 'string' || !game.isValidKey(key)) return fail(400, 'invalid key');
+    this.store.deleteSavedRun(me.id, game.id, key);
+    return ok(true);
   }
 
   /* ---------- Temps réel ---------- */

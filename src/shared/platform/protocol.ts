@@ -156,6 +156,13 @@ export interface SubmitRunResponse {
   run: RunSummary;
   records: RecordEntry[];
 }
+/** Partie en cours conservée pour être reprise : le replay et le temps déjà passé dessus. */
+export interface SavedRun {
+  durationMs: number;
+  replay: string;
+}
+/** Remplace la partie en cours d'un joueur sur une clé ; un replay vide l'efface. */
+export type SaveRunRequest = SavedRun;
 export interface ErrorResponse {
   error: string;
 }
@@ -173,6 +180,7 @@ export const ROUTES = {
   game: (game: GameId) => `/api/games/${game}`,
   playerDetail: (game: GameId, player: PlayerId) => `/api/games/${game}/players/${player}`,
   runs: (game: GameId) => `/api/games/${game}/runs`,
+  savedRun: (game: GameId, key: string) => `/api/games/${game}/saves/${encodeURIComponent(key)}`,
   run: (id: RunId) => `/api/runs/${id}`,
   chat: '/api/chat',
   voices: '/api/voices',
@@ -287,6 +295,12 @@ export const isRunStatus = (value: unknown): value is RunStatus => RUN_STATUSES.
 
 export const parseDuration = (value: unknown): number | null =>
   typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= LIMITS.durationMs ? value : null;
+
+/** Partie en cours reçue du serveur. */
+export function isSavedRun(value: unknown): value is SavedRun {
+  if (!isRecord(value)) return false;
+  return typeof value['replay'] === 'string' && parseDuration(value['durationMs']) !== null;
+}
 
 const isShortString = (value: unknown, max: number): value is string =>
   typeof value === 'string' && value.length <= max;

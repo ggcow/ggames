@@ -9,6 +9,7 @@ import {
   type GameId,
   type GameState,
   type GameSummary,
+  isSavedRun,
   type PlayerGameDetail,
   type PlayerId,
   type PlayerInfo,
@@ -16,6 +17,8 @@ import {
   ROUTES,
   type Run,
   type RunId,
+  type SavedRun,
+  type SaveRunRequest,
   type SessionResponse,
   type SubmitRunRequest,
   type SubmitRunResponse,
@@ -99,6 +102,13 @@ export class ApiClient {
     this.request<PlayerGameDetail>('GET', ROUTES.playerDetail(game, player));
   submitRun = (game: GameId, body: SubmitRunRequest) =>
     this.request<SubmitRunResponse>('POST', ROUTES.runs(game), body);
+  savedRun = async (game: GameId, key: string): Promise<SavedRun | null> => {
+    const value = await this.request<unknown>('GET', ROUTES.savedRun(game, key));
+    return isSavedRun(value) ? value : null;
+  };
+  saveRun = (game: GameId, key: string, body: SaveRunRequest) =>
+    this.request<SavedRun>('PUT', ROUTES.savedRun(game, key), body);
+  clearSavedRun = (game: GameId, key: string) => this.request<true>('DELETE', ROUTES.savedRun(game, key));
   run = (id: RunId) => this.request<Run>('GET', ROUTES.run(id));
 
   private async request<T>(method: string, path: string, body?: unknown): Promise<T> {

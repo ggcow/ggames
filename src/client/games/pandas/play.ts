@@ -5,10 +5,12 @@
 
 import {
   attempt,
+  decodeActions,
   encodeActions,
   isLost,
   LOSS_COOLDOWN_MS,
   type PandasState,
+  playActions,
   solutionOf,
 } from '../../../shared/games/pandas/definition.ts';
 import { type Grid, isSolved, liveState } from '../../../shared/games/pandas/rules.ts';
@@ -20,6 +22,8 @@ import type { PandasStrings } from './strings.ts';
 
 export interface PandasPlayOptions {
   grid: Grid;
+  /** Replay d'une partie en cours à reprendre. */
+  resume?: string;
   strings: PandasStrings;
   onProgress(update: { state: string; value: number; replay: string }): void;
   onWin(replay: string): void;
@@ -36,6 +40,17 @@ export function mountPandasPlay(host: HTMLElement, options: PandasPlayOptions): 
   let cells: number[] = [];
   let missed: number | undefined;
   let finished = false;
+
+  if (options.resume) {
+    const resumed = decodeActions(options.resume);
+    const states = resumed ? playActions(grid, resumed) : null;
+    const last = states?.[states.length - 1];
+    // Une partie perdue n'a rien à reprendre : le serveur ne conserve que celles encore en cours.
+    if (resumed && last && !isLost(last)) {
+      cells = resumed;
+      state = last;
+    }
+  }
 
   const restart = frameButton(strings.restart, () => reset());
   const table = mountPuzzleFrame(host, { buttons: [restart] });

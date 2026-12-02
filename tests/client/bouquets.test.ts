@@ -209,6 +209,25 @@ describe('partie', () => {
     unmount();
   });
 
+  it('reprend une partie en cours depuis son replay', () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const first = bouquetsWin(1)[0];
+    if (first?.type !== 'move') throw new Error('premier coup attendu');
+    const replay = encodeActions([first]);
+    const onProgress = vi.fn();
+    const unmount = mountBouquetsPlay(host, {
+      start,
+      resume: replay,
+      strings: fr,
+      onProgress,
+      onWin: vi.fn(),
+    });
+    expect(host.querySelector('.counter')?.textContent).toBe(fr.moves(1));
+    expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 1, replay }));
+    unmount();
+  });
+
   it('joue au toucher, signale chaque coup et produit un replay gagnant valide', () => {
     const { host, onProgress, onWin, unmount } = mount();
     for (const action of bouquetsWin(1)) {

@@ -12,6 +12,7 @@ import type {
   GameSummary,
   PlayerGameDetail,
   Run,
+  SavedRun,
   SubmitRunResponse,
 } from '../../src/shared/platform/protocol.ts';
 import type { World } from '../../src/worker/platform/world.ts';
@@ -334,6 +335,63 @@ describe('parties', () => {
     });
     expect((await detailOf(b.token, b.player.id))?.rank).toBe(1);
     expect((await detailOf(c.token, c.player.id))?.rank).toBe(2);
+  });
+});
+
+describe('parties en cours', () => {
+  const path = '/api/games/fioles/saves/c%3A1';
+  const save = (token: string, durationMs: number, replay: string) =>
+    call<SavedRun>(path, { method: 'PUT', token, body: { durationMs, replay } });
+
+  it('conserve le replay d’une partie en cours, puis l’efface', async () => {
+    const me = await newPlayer();
+    const partial = WIN_1.slice(0, 2);
+    expect((await call<SavedRun | null>(path, { token: me.token })).body).toBeNull();
+
+    const saved = await save(me.token, 12_000, partial);
+    expect(saved.status).toBe(200);
+    expect(saved.body).toEqual({ durationMs: 12_000, replay: partial });
+    expect((await call<SavedRun | null>(path, { token: me.token })).body).toEqual({
+      durationMs: 12_000,
+      replay: partial,
+    });
+
+    // Un replay vide efface la partie conservée.
+    expect((await save(me.token, 0, '')).status).toBe(200);
+    expect((await call<SavedRun | null>(path, { token: me.token })).body).toBeNull();
+
+    await save(me.token, 1, partial);
+    expect((await call(path, { method: 'DELETE', token: me.token })).status).toBe(200);
+    expect((await call<SavedRun | null>(path, { token: me.token })).body).toBeNull();
+  });
+
+  it('refuse une partie déjà gagnée, une clé inconnue ou un niveau verrouillé', async () => {
+    const me = await newPlayer();
+    expect((await save(me.token, 1, WIN_1)).status).toBe(400);
+    expect((await save(me.token, 1, 'zz')).status).toBe(400);
+    expect(
+      (
+        await call('/api/games/fioles/saves/c%3A0', {
+          method: 'PUT',
+          token: me.token,
+          body: { durationMs: 1, replay: '' },
+        })
+      ).status,
+    ).toBe(400);
+    expect((await save(me.token, 1, '')).status).toBe(200);
+    const locked = await call<SavedRun>(`/api/games/fioles/saves/c%3A2`, {
+      method: 'PUT',
+      token: me.token,
+      body: { durationMs: 1, replay: '' },
+    });
+    expect(locked.status).toBe(403);
+  });
+
+  it('oublie la partie en cours quand la partie finit', async () => {
+    const me = await newPlayer();
+    await save(me.token, 5000, WIN_1.slice(0, 2));
+    expect((await submit(me.token, { key: 'c:1', status: 'won', durationMs: 9000, replay: WIN_1 })).status).toBe(200);
+    expect((await call<SavedRun | null>(path, { token: me.token })).body).toBeNull();
   });
 });
 

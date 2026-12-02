@@ -3,7 +3,12 @@
 // pas celle dont l'image est sous le doigt : les images voisines se chevauchent. Chaque action est mémorisée pour
 // produire le replay envoyé au serveur.
 
-import { type BouquetsAction, encodeActions } from '../../../shared/games/bouquets/definition.ts';
+import {
+  type BouquetsAction,
+  decodeActions,
+  encodeActions,
+  playActions,
+} from '../../../shared/games/bouquets/definition.ts';
 import {
   applyMove,
   type Board,
@@ -24,6 +29,8 @@ import type { BouquetsStrings } from './strings.ts';
 
 export interface BouquetsPlayOptions {
   start: ReadonlyBoard;
+  /** Replay d'une partie en cours à reprendre. */
+  resume?: string;
   strings: BouquetsStrings;
   onProgress(update: { state: string; value: number; replay: string }): void;
   onWin(replay: string): void;
@@ -99,6 +106,24 @@ export function mountBouquetsPlay(host: HTMLElement, options: BouquetsPlayOption
   let lifted: { pot: number; slot: number } | null = null;
   let finished = false;
   const timers = new Set<ReturnType<typeof setTimeout>>();
+
+  if (options.resume) {
+    const resumed = decodeActions(options.resume);
+    const states = resumed ? playActions(cloneBoard(options.start), resumed) : null;
+    const last = states?.[states.length - 1];
+    if (resumed && states && last) {
+      actions = resumed;
+      board = last;
+      resumed.forEach((action, index) => {
+        if (action.type === 'undo') history.pop();
+        else {
+          const before = states[index];
+          if (before) history.push(cloneBoard(before));
+        }
+      });
+      finished = isSolved(board);
+    }
+  }
 
   const counter = frameBadge();
   const restart = frameButton(strings.restart, () => reset());

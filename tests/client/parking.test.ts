@@ -163,6 +163,18 @@ describe('partie', () => {
     expect(host.querySelector('.pk-hint')?.textContent).toBe(fr.hint);
   });
 
+  it('reprend une partie en cours depuis son replay', () => {
+    const host = document.createElement('div');
+    const first = win[0];
+    if (first?.type !== 'slide') throw new Error('glissement attendu');
+    const replay = encodeActions([first]);
+    const onProgress = vi.fn();
+    const unmount = mountParkingPlay(host, { start, resume: replay, strings: fr, onProgress, onWin: vi.fn() });
+    expect(counter(host)).toBe(fr.moves(1));
+    expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 1, replay }));
+    unmount();
+  });
+
   it('fait glisser un véhicule du doigt et compte un coup, quelle que soit la distance', () => {
     const { host, onProgress } = mount();
     const [first] = win;
