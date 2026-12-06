@@ -3,10 +3,10 @@
 
 /** Côté de la plus petite et de la plus grande grille : la plus grande tient encore sur un écran de 375 px. */
 export const MIN_SIZE = 5;
-export const MAX_SIZE = 11;
+export const MAX_SIZE = 12;
 
-/** Niveaux de la campagne : sept pages de la grille, la dernière de grilles 11 × 11. */
-export const LEVEL_COUNT = 140;
+/** Niveaux de la campagne : huit pages de la grille, la dernière de grilles 12 × 12. */
+export const LEVEL_COUNT = 160;
 
 /** Grille d'un niveau : `size` × `size` cases et autant de bosquets. */
 export interface Grid {
@@ -21,7 +21,7 @@ export type Pandas = readonly number[];
 export const rowOf = (cell: number, size: number): number => Math.floor(cell / size);
 export const colOf = (cell: number, size: number): number => cell % size;
 
-const LETTERS = 'abcdefghijk';
+const LETTERS = 'abcdefghijkl';
 
 /** Cases voisines d'une case par un côté. */
 export function sideNeighbors(cell: number, size: number): number[] {

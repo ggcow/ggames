@@ -130,8 +130,8 @@ porte les deux (`Jouons ensemble · 一起玩`), et 一起玩 seul sous l'icône
 - Deuxième jeu : **Bouquets** (réunir trois fleurs pareilles devant un pot ; des couches cachées avancent quand
   un devant se vide), avec une campagne de 100 niveaux de difficulté croissante et des illustrations peintes.
 - Troisième jeu : **Pandas** (un panda par ligne, par colonne et par bosquet coloré, sans que deux pandas se
-  touchent, même en diagonale), avec une campagne de 140 grilles de 5 à 11 cases de côté, chacune à solution
-  unique ; la dernière page (niveaux 121 à 140) ne contient que des grilles 11 × 11, les plus retorses de la
+  touchent, même en diagonale), avec une campagne de 160 grilles de 5 à 12 cases de côté, chacune à solution
+  unique ; la dernière page (niveaux 141 à 160) ne contient que des grilles 12 × 12, les plus retorses de la
   campagne. Un toucher met ou enlève une croix (repère qui n'entre pas dans le replay), glisser le doigt en met
   sur chaque case parcourue, sans jamais en enlever ; seul un triple toucher (ou un triple clic) tente un
   panda. Un panda bien placé reste ; une tentative ratée perd la partie : une seule vie, sans cœurs affichés.
@@ -184,7 +184,8 @@ src/
       fioles/              règles, replays, niveaux enregistrés (levels.ts), leur générateur (generate.ts)
                            et le meilleur score possible de chacun (optimal.ts)
       bouquets/            idem ; le générateur mesure la difficulté avec des parties simulées
-      pandas/              règles, solveur, replays, grilles enregistrées et leur générateur (solution unique)
+      pandas/              règles, solveur, replays, grilles enregistrées (page 8 vérifiée par
+                           `scripts/pandas-page8.py`)
       parking/             règles, recherche de la solution la plus courte, replays, niveaux enregistrés,
                            leur générateur (escalade vers un parking aux solutions longues, puis position à la
                            distance voulue de la sortie) et leur meilleur score
@@ -205,6 +206,7 @@ pages-staging/             même relais pour l'environnement de test
 tests/                     Vitest : shared/ (node), client/ (happy-dom), worker/ (runtime Cloudflare réel)
 scripts/build.ts           construction de dist/
 scripts/levels.ts          écrit les niveaux enregistrés d'un jeu à partir de son generate.ts
+scripts/pandas-page8.py    vérifie la page 8 de Pandas : 12 × 12, bosquets connectés, résoluble par déduction
 scripts/optimal.ts         écrit le meilleur score possible de chaque niveau d'un jeu (recherche exhaustive)
 ```
 
