@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.44](https://github.com/ggcow/ggames/compare/v0.5.43...v0.5.44) (2026-12-06)
+
+### Documentation
+
+* **release:** préciser le retrait de l'économie de la v0.5.43 ([e40c9e1](https://github.com/ggcow/ggames/commit/e40c9e19af232b134e923d73ea87fabfd292922c))
+
 ## [0.5.43](https://github.com/ggcow/ggames/compare/v0.5.42...v0.5.43) (2026-12-06)
 
 ### Fonctionnalités
