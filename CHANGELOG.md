@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.46](https://github.com/ggcow/ggames/compare/v0.5.45...v0.5.46) (2026-12-06)
+
+### Documentation
+
+* rendre le suivi des tâches visible pour les agents ([654c2ab](https://github.com/ggcow/ggames/commit/654c2ab3f0fcf97c945253d6e9aef8e502d99305))
+
 ## [0.5.45](https://github.com/ggcow/ggames/compare/v0.5.44...v0.5.45) (2026-12-06)
 
 ### Documentation
