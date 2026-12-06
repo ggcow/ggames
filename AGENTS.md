@@ -3,6 +3,26 @@
 Ce fichier fait foi pour tout agent (Claude Code, Codex, etc.) qui travaille sur ce dépôt.
 Il décrit l'état actuel du projet et les règles à respecter. `CLAUDE.md` l'importe.
 
+## Avant de toucher au code
+
+1. Lire [`TACHES.md`](TACHES.md) : il donne l'état des branches, des PR et du staging.
+2. Créer une branche par sujet (`feat/…`, `fix/…`) depuis `main`, sauf si la tâche a déjà sa branche.
+3. Ouvrir tout de suite une **PR draft** vers `main`. Le titre dit ce que la branche doit livrer.
+4. Remplir la PR avec `.github/pull_request_template.md` : objectif, état, plan, tests, staging, décisions.
+5. Ajouter ou mettre à jour la ligne de la tâche dans `TACHES.md`, dans la même branche.
+6. Coder et tester avec `npm run check` avant chaque commit.
+7. Pousser la branche : elle part sur le staging. Regarder le résultat là-bas.
+8. Fusionner dans `main` seulement quand c'est prêt : `main` crée alors la release et déploie la production.
+
+Règles de suivi :
+
+- **Pas d'issue pour une tâche interne.** Les issues servent aux retours extérieurs ; le travail du développeur
+  vit dans la PR draft et `TACHES.md`.
+- Une tâche en pause reste sur sa branche et garde sa PR draft ouverte. Pour la retirer de `main`, on utilise un
+  commit de revert.
+- Une branche fusionnée est supprimée.
+- Le staging est partagé : la dernière branche poussée est celle qui s'affiche.
+
 ## Directives du propriétaire
 
 1. **Code propre et professionnel.** TypeScript strict, typé précisément, sans `any`, sans contournement du

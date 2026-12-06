@@ -3,6 +3,16 @@
 Suivi interne du développement. Les tâches du développeur ne passent pas par les issues : une branche = une
 PR draft, et la PR porte l'objectif, le plan et l'état. Ce fichier donne seulement la vue d'ensemble.
 
+## Mode d'emploi
+
+1. Choisir une ligne ci-dessous, ou en ajouter une pour une nouvelle tâche.
+2. Créer la branche et ouvrir sa PR draft.
+3. Remplir la PR avec `.github/pull_request_template.md`.
+4. Mettre à jour la ligne à chaque changement d'état.
+5. Fusionner dans `main` quand la tâche est prête ; supprimer la branche ensuite.
+
+Les étapes complètes sont dans [`AGENTS.md`](AGENTS.md#avant-de-toucher-au-code).
+
 ## En cours
 
 | Tâche                          | Branche                         | PR                                           | État       | Staging                          |
