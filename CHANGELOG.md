@@ -8,6 +8,11 @@ All notable changes to this project will be documented in this file. See [commit
 
 * **platform:** gagner des pièces et des diamants en jouant ([86b9cb4](https://github.com/ggcow/ggames/commit/86b9cb44dd03d21fba4c9af558e9a334f704e41e))
 
+### Notes
+
+* La fonctionnalité « gagner des pièces et des diamants » a été retirée de `main` dans la même version.
+  Le travail reste sur la branche `feat/economie-pieces-diamants`.
+
 ## [0.5.42](https://github.com/ggcow/ggames/compare/v0.5.41...v0.5.42) (2026-12-06)
 
 ### Fonctionnalités
