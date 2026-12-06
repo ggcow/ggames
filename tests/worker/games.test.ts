@@ -502,7 +502,7 @@ describe('Pandas', () => {
     const { token } = await newPlayer();
     const win = (level: number) =>
       submitPandas(token, { key: `c:${level}`, status: 'won', durationMs: 1, replay: pandasWinReplay(level) });
-    expect((await submitPandas(token, { key: 'c:141', status: 'abandoned', durationMs: 1, replay: '' })).status).toBe(
+    expect((await submitPandas(token, { key: 'c:161', status: 'abandoned', durationMs: 1, replay: '' })).status).toBe(
       400,
     );
     // Le niveau 101 existe, mais reste verrouillé tant que les précédents ne sont pas gagnés.

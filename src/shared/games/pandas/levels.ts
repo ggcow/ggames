@@ -1,5 +1,6 @@
-// Niveaux 1 à 140 de la campagne, enregistrés une fois pour toutes par `npm run levels -- pandas`.
+// Niveaux 1 à 160 de la campagne, enregistrés une fois pour toutes.
 // Ne pas modifier ni regénérer : les parties enregistrées sont rejouées sur ces plateaux.
+// Les niveaux 141 à 160 sont des grilles 12 × 12 produites hors du projet, puis durcies et triées par difficulté.
 
 export const LEVELS: readonly string[] = [
   'aaaaa.aaabb.caabb.ddddb.dddde',
@@ -142,4 +143,24 @@ export const LEVELS: readonly string[] = [
   'eecccaaaaaa.eecccbaaaaa.eecgccddddd.eeggdddhdhi.egggffhhdhi.ggggffhhhhi.ggjgghhhhhi.jjjjjjjihii.jjjjjiiiiii.jjjjjjjjkkk.jjjjjjjjkkk',
   'bbbbdcceeae.bbbbdcceeee.bbbddccceee.fffhdceeeee.ffhhgeegeej.ffhhggggijj.ffhgggiiijj.hhhggiiiijj.hhiiiiijjjj.hhiiiijjjjj.khhiiiijjjj',
   'dddbbbbbace.ddbbbbbbace.dddbbbbbgce.dddbfbgbgee.iffffbgggee.iiffggggheh.iiiggghhhhh.ijjgjjhhhhh.iijjjjjhhhh.iijjjjhhhhh.kijjjjjhhhh',
+  'ccffffaaabbb.cccfeeabbbbb.fccfeeeeeedd.fccfffhjjeed.ffffgghjjeee.ggfggihjjjje.ggggiihjjjee.lgggiihjjjjj.lgiiijjjkkkj.lllliikjkjjj.lllllkkjkjjj.llllllkkkkjj',
+  'ffffffaaaabb.ffffffabbbbb.fcffffebbbdd.ccccfeeeeedd.gffffgjjjeee.gffggghjjjje.ggggighjjjee.lgiiighjkjjj.lgliiijjkjjj.llllkiijkjjj.llllkkkjkjjj.llllllkkkjjj',
+  'ffffffaaabbb.fccccfbbbbbb.fcffffbeeedd.cccccfeefeed.ccfffffffeee.ggfiifhjffee.ggggifhjjfee.iiigifhjjjje.iiiiiffjjjee.llllkkfjkjje.lllllkkkkkje.llllllkkkkje',
+  'fccccfaaaabb.ffccffabbbbd.fccffeeeeebd.ffffffeejebd.gffggfffjeee.ggfggjjjjjje.ggggijhhjjje.llggijhjjjee.llgiijjkkjjj.llglikjjkkkj.lllllkkkkkkj.llllllkkkkjj',
+  'daaacccccbbb.daeaaccccccb.daeaechccccc.deeeehhhhhhc.deeehhhhhccc.ffeggghhhchc.feegghhhhhhh.fiiiihhkhjjh.iiiiiikkkjhh.iikkikkkkjhl.ikkkkkkjjjll.iiiikkkjjjll',
+  'eeaacccccbbb.deeaachhcccb.deeaechcchcc.deeeechhhhhc.ddeehhhkhhhc.ffgehhkkhccc.ffggghkkhchh.iiiiihhkhhhh.iikiiikkkkhh.iikkikkkkjhl.iiikkkkjkjjl.iiiikkkjjjll',
+  'aaaaacccbbbf.adaaaaccbcbf.ddacccccccbf.daaceccbbbbf.ddacebbbeebf.ddeeeeeeeeff.ddddggfffffj.hhdddgggffjj.hhhhdgjgffji.hhhhlljjjjji.hhhhljjjjkji.hhhhllljkkii',
+  'bbbbbaaccccc.bffaaaeeeeec.ffffageeeccc.fhhaageeeddd.ffhhggeeeeed.iffhgeeejeee.iifhggeejjje.iffhhjjejeee.iiiihhjjjeel.ikkkhjjjeeel.ikikkkjjeeel.iiikkkjjeell',
+  'bbbbbaaeeecc.bfaaaaeecccc.ffffageeeccc.ffaaageeeddd.ffhhggeeeeed.iffhgeeejeee.iifhggeejjje.iffhheeejjje.iiiihjjjjjee.ikkkhjjjeeel.ikikkkjjeeel.iiikkkjjeell',
+  'aaaaacbbbbbf.aaaaccbcbbbf.dadcccccccbf.dadcecbbbcbf.ddddecccbbbf.ddeeeeeeebff.ddddggeffffj.hhddlgggggjj.hhhhlgggggji.hhhhllgjjjji.hhhhhlljkkki.hhhhhhlkkkii',
+  'bbbbbaaeeecc.bffhaaeecccd.fffhaaeeecdd.ffhheeeeecdd.fhhhggeeeeee.fhfhgeeejeee.fhfhggeejjee.fffhhjeejeee.iiiihjejjeel.ikkkhjjjeeel.ikikkkejelel.iiikkkeeelll',
+  'daaacccccbbb.daeaachccccb.deeaechchccc.deeeehhhhhhc.ddeehhhhhhcc.ffeeehhhhccj.ifeggihhhcjj.iiiigiihhhjj.iikiiikhkkkj.iikkikkkkjjj.ikkiikkjjjjl.kkkkkkkjjjll',
+  'ffffffaaabbb.cccfeebbbbbb.fccfeebeeedd.fccffeeeeeed.fffffjjjjeee.ggfgggggjjje.ggggighjjjje.lgllighjjjee.llliiihjjjjj.lllllijjkjjj.llllkkkjkjjj.llllllkkkkjj',
+  'bbbbbaaccccc.bffaaaecccdc.fffaggeeecdc.fhaaggeeeddd.fhhhggeeeeed.fhfhgeeejeee.fhfhggeejjee.fffhheeejeee.iiiihejjjeee.ikkkheejeeel.ikikkkjjeeel.iiiiikjjeell',
+  'aaaaeccccbbb.aaeaeccccccb.aeeaechchhcc.deeeehhhhhhc.dfeehhhhcccc.dfeeehhhhjcc.ffeggihkhjjc.fiiigihkhhjc.iiiiiihkkjjj.iiikikkkkjjl.iikkikkkjjjl.iiikkkkkkkll',
+  'ffffffaaabbb.ffcccfabbbbb.cccfffaffedd.cgcccfaffeed.cgfffffffeee.ggfggghffjee.ggggiihjfjee.llggiihjjjjj.llgiijjjkjkj.lllliiijkkkj.llllkkkkkjjj.llllllllljjj',
+  'daaaffffffcc.daddbbbbbffc.dddbbbbfbffc.ddddbbbfffff.dddeehhhhhfi.ddeehhfffffi.gdhhhffffffi.gdhhhhfffffi.ggghhhhhfifi.jgjhkkhhhiii.jjjhhkkkliii.jjjhhkllliii',
+  'daaabbbbbbcc.daddbfbbfffc.dddbbffffffc.ddddbbbfffff.ddeeehhhhhff.ddehhhfffffi.gdehhfffiffi.gdehhhfiiffi.gggghffhiifi.ggjhhhhhiifi.gjjjkkkllifi.gjjkkkllliii',
+  'daaabbbbffcc.daddbbbbbffc.dddbbffffffc.ddddbbbffffi.dddeehhhhhfi.dddehhfffffi.gddhhffffffi.gdhhhhfiiffi.ggghlhhhiifi.jgjhllllliii.jjjjkkkkliii.jjjkklllliii',
+  'daaabbbbbbbc.daddbhbbbfbc.dddbbhbfffbc.ddddbhbfffff.dddeehbbbbff.ddeehhffffff.gddhhffffffi.ggdhhhiiiffi.jgdhkhhhiifi.jgjhkkhhhiii.jjjjjkkkllii.jjjjjlllliii',
 ];

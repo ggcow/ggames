@@ -3,7 +3,6 @@ import type { GameView } from '../../src/client/games/client-game.ts';
 import {
   cellSize,
   HIDDEN_REGION,
-  MIN_CELL,
   MULTI_TAP_MS,
   REGION_COLORS,
   renderMiniGrid,
@@ -310,11 +309,12 @@ describe('aperçu et indicateur en direct', () => {
     expect(pandasClient.liveStatus('n’importe quoi', 0)).toBeNull();
   });
 
-  it('garde des cases assez grandes pour le doigt, sauf sur un aperçu', () => {
-    expect(cellSize(10, 200)).toBe(MIN_CELL);
-    expect(cellSize(10, 140, 8)).toBe(14);
+  it('fait tenir chaque grille dans la largeur disponible, cases plafonnées sur un grand écran', () => {
+    expect(cellSize(10, 200)).toBe(20);
+    expect(cellSize(10, 140)).toBe(14);
     expect(cellSize(5, 900)).toBe(56);
-    // La plus grande grille tient encore dans un écran de 375 px, hors marges.
+    // La plus grande grille tient dans un écran de 375 px, hors marges.
     expect(cellSize(11, 359)).toBe(32);
+    expect(cellSize(12, 327)).toBe(27);
   });
 });

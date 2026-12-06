@@ -17,14 +17,14 @@ export const REGION_COLORS = [
   '#c0eb75',
   '#dee2e6',
   '#eebefa',
+  '#bac8ff',
 ] as const;
 
 /** Teinte d'un bosquet encore à trouver sur l'aperçu d'un autre joueur. */
 export const HIDDEN_REGION = '#868e96';
 
-/** Côté d'une case touchable au plus et au moins, en pixels. */
+/** Côté d'une case touchable au plus, en pixels. */
 const MAX_CELL = 56;
-export const MIN_CELL = 30;
 
 /**
  * Largeur de calcul des cases d'un aperçu, que la feuille de style étire ensuite à la largeur de sa carte : trois
@@ -38,8 +38,6 @@ export const RACE_SIZE = 4;
 export interface GridOptions {
   /** Largeur disponible en pixels. */
   width: number;
-  /** Côté minimal d'une case : assez large pour le doigt sur une grille jouable. */
-  minCell?: number;
   /** Cases marquées d'une croix par le joueur. */
   marks?: ReadonlySet<number>;
   /** Cases tentées à tort : une croix rouge, définitive. */
@@ -142,9 +140,8 @@ export function bindGridInput(host: HTMLElement, actions: GridActions): () => vo
   };
 }
 
-/** Côté d'une case selon la taille de la grille et la place disponible. */
-export const cellSize = (size: number, available: number, min = MIN_CELL): number =>
-  Math.max(min, Math.min(MAX_CELL, Math.floor(available / size)));
+/** Côté d'une case selon la taille de la grille et la place disponible : la grille tient toujours en largeur. */
+export const cellSize = (size: number, available: number): number => Math.min(MAX_CELL, Math.floor(available / size));
 
 /** Bords épais d'une case, là où elle touche un autre bosquet ou le bord de la grille. */
 function borders(grid: Grid, cell: number): string[] {
@@ -196,7 +193,7 @@ function renderCell(grid: Grid, cell: number, pandas: Pandas, options: GridOptio
 }
 
 export function renderGrid(host: HTMLElement, grid: Grid, pandas: Pandas, options: GridOptions): void {
-  const side = cellSize(grid.size, options.width, options.minCell);
+  const side = cellSize(grid.size, options.width);
   const element = h(
     'div',
     { class: 'pd-grid', style: { '--cs': `${side}px`, '--n': String(grid.size) } },
@@ -211,6 +208,6 @@ export function renderGrid(host: HTMLElement, grid: Grid, pandas: Pandas, option
  */
 export function renderMiniGrid(live: LiveView): HTMLElement {
   const host = h('div', { class: 'mini pd-mini' });
-  renderGrid(host, live.grid, [], { width: MINI_WIDTH, minCell: 8, revealed: live.found });
+  renderGrid(host, live.grid, [], { width: MINI_WIDTH, revealed: live.found });
   return host;
 }
