@@ -19,6 +19,7 @@ Les étapes complètes sont dans [`AGENTS.md`](AGENTS.md#avant-de-toucher-au-cod
 | ------------------------------ | ------------------------------- | -------------------------------------------- | ---------- | -------------------------------- |
 | Production                     | `main`                          | —                                            | Production | https://ggames-cw2.pages.dev     |
 | Pièces, diamants et animations | `feat/economie-pieces-diamants` | [#1](https://github.com/ggcow/ggames/pull/1) | En pause   | https://ggames-staging.pages.dev |
+| Pandas, page 8 en 12 × 12      | `feat/pandas-page-8`            | [#2](https://github.com/ggcow/ggames/pull/2) | En cours   | https://ggames-staging.pages.dev |
 
 ## Règles
 
