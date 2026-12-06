@@ -302,6 +302,10 @@ Aucune modification de la plateforme ne doit être nécessaire. Si elle l'est, c
   manuellement via `deploy.yml`.
 - Un travail commencé mais mis en pause reste sur sa branche (`feat/…`). Pour le retirer de `main`, on utilise un
   commit de revert ; on ne réécrit pas l'historique publié.
+- **Suivi des tâches** : pas d'issue pour le travail interne. Une branche = une PR draft, créée tôt, dont le titre
+  dit ce qu'elle livre et dont la description suit le modèle `.github/pull_request_template.md`. `TACHES.md` tient
+  la vue d'ensemble : une ligne par tâche active, avec branche, PR, état et staging. Une branche fusionnée est
+  supprimée.
 - Jamais de `--no-verify`, de réécriture d'historique publié ni de force push sur `main`.
 
 ## graphify
