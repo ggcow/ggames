@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ChatThrottle, ReactionThrottle } from '../../src/worker/platform/throttle.ts';
+import { CelebrateThrottle, ChatThrottle, ReactionThrottle } from '../../src/worker/platform/throttle.ts';
 
 describe('limite des réactions', () => {
   it('laisse passer une réaction par joueur et par intervalle', () => {
@@ -8,6 +8,16 @@ describe('limite des réactions', () => {
     expect(throttle.allow('a', 1500)).toBe(false);
     expect(throttle.allow('b', 1500)).toBe(true);
     expect(throttle.allow('a', 2000)).toBe(true);
+  });
+});
+
+describe('limite des célébrations', () => {
+  it('laisse passer une célébration par joueur et par intervalle', () => {
+    const throttle = new CelebrateThrottle(60_000);
+    expect(throttle.allow('a', 1000)).toBe(true);
+    expect(throttle.allow('a', 60_999)).toBe(false);
+    expect(throttle.allow('b', 60_999)).toBe(true);
+    expect(throttle.allow('a', 61_000)).toBe(true);
   });
 });
 

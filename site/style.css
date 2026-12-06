@@ -2456,6 +2456,11 @@ input[type="range"] {
   color: var(--yellow);
   font-weight: 800;
 }
+/* Pièces et diamants gagnés, dans la modale de victoire. */
+.reward-note {
+  color: var(--green);
+  font-weight: 800;
+}
 .modal-buttons {
   display: flex;
   flex-direction: column;

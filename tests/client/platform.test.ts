@@ -191,7 +191,7 @@ describe('session mémorisée', () => {
   it('accepte une session bien formée et rejette le reste', () => {
     const session = {
       token: 't'.repeat(48),
-      player: { id: 'abc123', name: 'Léa', created: 1, login: 'lea', avatar: '🦄' },
+      player: { id: 'abc123', name: 'Léa', created: 1, login: 'lea', avatar: '🦄', coins: 10, diamonds: 2 },
     };
     expect(parseSession(session)).toEqual(session);
     expect(parseSession({ token: 1, player: session.player })).toBeNull();
@@ -203,7 +203,7 @@ describe('session mémorisée', () => {
     const player = { id: 'abc123', name: 'Léa', created: 1 };
     expect(parseSession({ token: 'x', player })).toEqual({
       token: 'x',
-      player: { ...player, login: 'Léa', avatar: null },
+      player: { ...player, login: 'Léa', avatar: null, coins: 0, diamonds: 0 },
     });
   });
 

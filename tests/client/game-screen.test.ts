@@ -10,7 +10,7 @@ import { createLocalStore } from '../../src/client/platform/storage.ts';
 import { PLATFORM_STRINGS } from '../../src/client/platform/strings.ts';
 import type { Account, GameState, Presence } from '../../src/shared/platform/protocol.ts';
 
-const me: Account = { id: 'abc123', name: 'Léa', created: 1, login: 'lea', avatar: '🐶' };
+const me: Account = { id: 'abc123', name: 'Léa', created: 1, login: 'lea', avatar: '🐶', coins: 0, diamonds: 0 };
 const state: GameState = { players: [me], progress: [], records: {}, lockedUntil: {} };
 
 /** Connexion temps réel simulée : le test décide quand la présence arrive. */
