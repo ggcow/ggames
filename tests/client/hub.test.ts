@@ -57,14 +57,16 @@ describe('accueil', () => {
     handle.dispose?.();
   });
 
-  it('met les joueurs en ligne dans la barre latérale, à part des jeux', async () => {
+  it('met les joueurs en ligne dans la barre latérale et au-dessus des jeux', async () => {
     const host = document.createElement('div');
     const handle = mountHub(host, context(vi.fn(async () => undefined)));
     await vi.waitFor(() => expect(host.querySelector('.brand')).not.toBeNull());
     const titles = (selector: string) =>
       [...host.querySelectorAll(`${selector} .section-title`)].map((title) => title.textContent);
+    // Deux copies : celle de la barre latérale (fenêtre large) et celle au-dessus des jeux (téléphone).
+    // Le CSS n'en montre qu'une seule à la fois.
     expect(titles('.side-bar')).toEqual([t.online]);
-    expect(titles('.screen-content')).toEqual([t.games]);
+    expect(titles('.screen-content')).toEqual([t.online, t.games]);
     handle.dispose?.();
   });
 });
