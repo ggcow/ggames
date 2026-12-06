@@ -75,6 +75,11 @@ body {
   flex-direction: column;
   gap: 18px;
 }
+/* Menu principal : la liste « En ligne » est au-dessus des jeux sur un téléphone ; la copie de la barre latérale
+   est masquée (sur une fenêtre large, c'est l'inverse : voir la règle dans le bloc des fenêtres larges). */
+.hub-online-side {
+  display: none;
+}
 /* Fenêtre large (accueil et page d'un jeu) : #app s'élargit pour l'écran (100vw compterait la barre de
    défilement). Chaque panneau garde ses proportions de téléphone : la barre latérale à gauche, plus étroite, le
    contenu au milieu, le salon à droite. L'ensemble est agrandi (zoom) par paliers pour remplir la fenêtre. La page
@@ -124,6 +129,13 @@ body {
   .with-chat > .side-bar {
     order: -1;
     width: calc(var(--side) + 16px);
+  }
+  /* Sur une fenêtre large, la liste « En ligne » du menu principal reprend sa place à gauche dans la barre latérale. */
+  .hub-online-top {
+    display: none;
+  }
+  .hub-online-side {
+    display: block;
   }
   /* Le salon occupe toute la hauteur : sa liste de messages prend la place que laissent titre et saisie. */
   .chat-section {

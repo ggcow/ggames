@@ -14,18 +14,16 @@ import { renderOnline } from './online.ts';
 export function mountHub(host: HTMLElement, ctx: AppContext): ScreenHandle {
   const { t, api } = ctx;
   let summaries: GameSummary[] | null = null;
-  const onlineHost = h('div');
+  // Liste « En ligne » : au-dessus des jeux dans le contenu, et à gauche dans la barre latérale sur fenêtre large.
+  const onlineHost = h('div', { class: 'hub-online-top' });
+  const onlineSide = h('div', { class: 'hub-online-side' });
   const installHost = h('div', { class: 'install-host' });
   const screen = chatScreen(ctx);
 
   const renderPresence = () => {
-    replaceChildren(
-      onlineHost,
-      renderOnline(
-        ctx.live.presence.filter((p) => p.player !== ctx.me.id),
-        ctx,
-      ),
-    );
+    const others = ctx.live.presence.filter((p) => p.player !== ctx.me.id);
+    replaceChildren(onlineHost, section(t.online, renderOnline(others, ctx)));
+    replaceChildren(onlineSide, section(t.online, renderOnline(others, ctx)));
   };
 
   const editAccount = () =>
@@ -137,9 +135,10 @@ export function mountHub(host: HTMLElement, ctx: AppContext): ScreenHandle {
       account(),
       h('div', { class: 'brand' }, noTranslate(h('h1', null, t.appName)), h('p', null, t.tagline)),
       installHost,
+      onlineHost,
       section(t.games, h('div', { class: 'stack' }, ...summaries.map(gameCard))),
     );
-    replaceChildren(screen.side, section(t.online, onlineHost));
+    replaceChildren(screen.side, onlineSide);
     renderInstall();
     renderPresence();
   };
