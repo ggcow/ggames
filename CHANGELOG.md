@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.42](https://github.com/ggcow/ggames/compare/v0.5.41...v0.5.42) (2026-12-06)
+
+### Fonctionnalités
+
+* **platform:** placer la liste En ligne au-dessus des jeux sur l'accueil ([a201d40](https://github.com/ggcow/ggames/commit/a201d404b1f1d167705f1641d256259a7cb35da3))
+
 ## [0.5.41](https://github.com/ggcow/ggames/compare/v0.5.40...v0.5.41) (2026-12-02)
 
 ### Fonctionnalités
