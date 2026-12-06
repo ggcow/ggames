@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.47](https://github.com/ggcow/ggames/compare/v0.5.46...v0.5.47) (2026-12-06)
+
+### Fonctionnalités
+
+* **pandas:** ajouter une huitième page de vingt grilles 12 × 12 ([c468346](https://github.com/ggcow/ggames/commit/c468346ae2f56f78f50c24e2993667b8a55e448f))
+
+### Documentation
+
+* retirer la page 8 de Pandas de TACHES.md, livrée ([0f01468](https://github.com/ggcow/ggames/commit/0f01468e13a8a1a096d1985294dddbf07f7a5a0e))
+* suivre la page 8 de Pandas dans TACHES.md ([4ab2e07](https://github.com/ggcow/ggames/commit/4ab2e0744239e340f41aa8803ab1f69508bbbaee))
+
 ## [0.5.46](https://github.com/ggcow/ggames/compare/v0.5.45...v0.5.46) (2026-12-06)
 
 ### Documentation
