@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.45](https://github.com/ggcow/ggames/compare/v0.5.44...v0.5.45) (2026-12-06)
+
+### Documentation
+
+* suivre les tâches par PR draft ([4ec11dc](https://github.com/ggcow/ggames/commit/4ec11dc225d87b4de5ce9845c738b13532ffa7b6))
+
 ## [0.5.44](https://github.com/ggcow/ggames/compare/v0.5.43...v0.5.44) (2026-12-06)
 
 ### Documentation
