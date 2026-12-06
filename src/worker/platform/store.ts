@@ -23,7 +23,7 @@ import type {
 export type StoredKeyProgress = Omit<KeyProgress, 'replayVisible' | 'rank'>;
 
 type PlayerRow = { id: string; name: string; created: number; avatar: string | null };
-type AccountRow = PlayerRow & { login: string; coins: number; diamonds: number };
+type AccountRow = PlayerRow & { login: string };
 type CredentialRow = AccountRow & { password_hash: string };
 
 const PLAYER_COLUMNS = 'id, name, created, avatar';
@@ -35,12 +35,7 @@ const toPlayer = (row: PlayerRow): PlayerInfo => ({
   avatar: isAvatar(row.avatar) ? row.avatar : null,
 });
 
-const toAccount = (row: AccountRow): Account => ({
-  ...toPlayer(row),
-  login: row.login,
-  coins: row.coins,
-  diamonds: row.diamonds,
-});
+const toAccount = (row: AccountRow): Account => ({ ...toPlayer(row), login: row.login });
 type RunRow = {
   id: string;
   game: string;
@@ -132,8 +127,8 @@ export class PlatformStore {
 
   insertPlayer(player: PlayerInfo, login: string, passwordHash: string): void {
     this.sql.exec(
-      `INSERT INTO players (id, name, name_key, login, login_key, password_hash, created, avatar, coins, diamonds)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0)`,
+      `INSERT INTO players (id, name, name_key, login, login_key, password_hash, created, avatar)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       player.id,
       player.name,
       uniqueKey(player.name),
@@ -184,9 +179,7 @@ export class PlatformStore {
 
   /** Compte d'un joueur, avec son identifiant : à ne renvoyer qu'à son propriétaire. */
   findAccount(id: PlayerId): Account | null {
-    const row = this.sql
-      .exec<AccountRow>(`SELECT ${PLAYER_COLUMNS}, login, coins, diamonds FROM players WHERE id = ?`, id)
-      .toArray()[0];
+    const row = this.sql.exec<AccountRow>(`SELECT ${PLAYER_COLUMNS}, login FROM players WHERE id = ?`, id).toArray()[0];
     return row ? toAccount(row) : null;
   }
 
@@ -200,43 +193,11 @@ export class PlatformStore {
   findCredentials(login: string): { account: Account; passwordHash: string } | null {
     const row = this.sql
       .exec<CredentialRow>(
-        `SELECT ${PLAYER_COLUMNS}, login, password_hash, coins, diamonds FROM players WHERE login_key = ?`,
+        `SELECT ${PLAYER_COLUMNS}, login, password_hash FROM players WHERE login_key = ?`,
         uniqueKey(login),
       )
       .toArray()[0];
     return row ? { account: toAccount(row), passwordHash: row.password_hash } : null;
-  }
-
-  /** Ajoute des pièces et des diamants au solde d'un joueur. */
-  addRewards(player: PlayerId, coins: number, diamonds: number): void {
-    this.sql.exec(
-      'UPDATE players SET coins = coins + ?, diamonds = diamonds + ? WHERE id = ?',
-      coins,
-      diamonds,
-      player,
-    );
-  }
-
-  /** Soldes d'un joueur, à ne montrer qu'à son propriétaire. */
-  balances(id: PlayerId): { coins: number; diamonds: number } {
-    const row = this.sql
-      .exec<{ coins: number; diamonds: number }>('SELECT coins, diamonds FROM players WHERE id = ?', id)
-      .one();
-    return { coins: row.coins, diamonds: row.diamonds };
-  }
-
-  /** Vrai si le joueur a déjà gagné cette clé au moins une fois. */
-  hasWon(game: GameId, player: PlayerId, key: string): boolean {
-    return (
-      this.sql
-        .exec(
-          "SELECT 1 FROM runs WHERE game = ? AND player = ? AND key = ? AND status = 'won' LIMIT 1",
-          game,
-          player,
-          key,
-        )
-        .toArray().length > 0
-    );
   }
 
   findPlayer(id: string): PlayerInfo | null {

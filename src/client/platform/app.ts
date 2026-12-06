@@ -1,7 +1,7 @@
 // Coquille de l'application : session, langue, navigation entre écrans, branchement du temps réel.
 
 import { isAvatar } from '../../shared/platform/avatars.ts';
-import type { Account, CelebrationNotice, ServerMessage, SessionResponse } from '../../shared/platform/protocol.ts';
+import type { Account, ServerMessage, SessionResponse } from '../../shared/platform/protocol.ts';
 import { isId, isRecord } from '../../shared/platform/validate.ts';
 import { findClientGame } from '../games/registry.ts';
 import { ApiClient } from './api.ts';
@@ -20,23 +20,18 @@ import { mountPlayer } from './screens/player.ts';
 import { mountRun } from './screens/run.ts';
 import { createLocalStore, type LocalStore } from './storage.ts';
 import { PLATFORM_STRINGS } from './strings.ts';
-import { closeModals, showAppName, toast } from './ui.ts';
+import { closeModals, showAppName } from './ui.ts';
 
 const SESSION_KEY = 'session';
 const LANG_KEY = 'lang';
 
 export function parseSession(raw: unknown): SessionResponse | null {
   if (!isRecord(raw) || typeof raw['token'] !== 'string' || !isRecord(raw['player'])) return null;
-  const { id, name, created, login = name, avatar = null, coins = 0, diamonds = 0 } = raw['player'];
+  const { id, name, created, login = name, avatar = null } = raw['player'];
   if (!isId(id) || typeof name !== 'string' || typeof created !== 'number' || typeof login !== 'string') return null;
   // Une session enregistrée sans identifiant l'a été quand il valait toujours le pseudo, et sans animal
   // quand il n'existait pas ; `me()` relit l'un et l'autre au démarrage de la session.
-  // Les soldes absents d'une session plus ancienne repartent de zéro : `me()` les relit aussi au démarrage.
-  if (typeof coins !== 'number' || typeof diamonds !== 'number') return null;
-  return {
-    token: raw['token'],
-    player: { id, name, created, login, avatar: isAvatar(avatar) ? avatar : null, coins, diamonds },
-  };
+  return { token: raw['token'], player: { id, name, created, login, avatar: isAvatar(avatar) ? avatar : null } };
 }
 
 /** Clé de jeu concernée par une route (pour savoir quel écran recharger). */
@@ -249,10 +244,6 @@ export class App {
       this.screen?.onRaceVoiceGone?.(message.id);
       return;
     }
-    if (message.type === 'celebrate') {
-      this.showCelebration(message.celebration);
-      return;
-    }
     // Un changement de joueurs (inscription, pseudo, animal) passe par l'annuaire avant de redessiner.
     if (message.game === null) {
       this.refreshPlayers();
@@ -260,17 +251,5 @@ export class App {
     }
     const game = routeGame(this.route);
     if (game === null || message.game === game) this.screen?.onDataChanged?.();
-  }
-
-  /** Bandeau global : un gain de diamants se voit où que soit le joueur (menu, salon, autre jeu). */
-  private showCelebration(notice: CelebrationNotice): void {
-    const t = PLATFORM_STRINGS[this.lang];
-    const text =
-      notice.reason === 'perfect'
-        ? t.celebratePerfect(notice.name)
-        : notice.reason === 'record'
-          ? t.celebrateRecord(notice.name)
-          : t.celebrateFirstWin(notice.name);
-    toast(text);
   }
 }

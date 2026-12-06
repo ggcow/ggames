@@ -13,7 +13,7 @@ import { liveState } from '../../src/shared/games/pandas/rules.ts';
 import type { Account, Presence } from '../../src/shared/platform/protocol.ts';
 import { pandasLevel } from '../support/pandas.ts';
 
-const me: Account = { id: 'abc123', name: 'Léa', created: 1, login: 'lea', avatar: '🐶', coins: 0, diamonds: 0 };
+const me: Account = { id: 'abc123', name: 'Léa', created: 1, login: 'lea', avatar: '🐶' };
 const t = PLATFORM_STRINGS.fr;
 
 function context(navigate: (route: unknown) => void): AppContext {

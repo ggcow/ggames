@@ -4,7 +4,7 @@ import { Installer } from '../../src/client/platform/install.ts';
 import { PLATFORM_STRINGS } from '../../src/client/platform/strings.ts';
 import type { Account, Presence } from '../../src/shared/platform/protocol.ts';
 
-const me: Account = { id: 'player1', name: 'Moi', created: 1, login: 'moi', avatar: '🐶', coins: 0, diamonds: 0 };
+const me: Account = { id: 'player1', name: 'Moi', created: 1, login: 'moi', avatar: '🐶' };
 
 class FakeSocket extends EventTarget {
   static instances: FakeSocket[] = [];
@@ -95,42 +95,5 @@ describe('accueil et présence', () => {
 
     expect(root.querySelector('.online-list')?.textContent).toContain('Ami');
     expect(root.textContent).not.toContain(PLATFORM_STRINGS.fr.nobodyOnline);
-  });
-
-  it('affiche un bandeau global quand un joueur gagne des diamants, sans toucher à l’écran', async () => {
-    const root = document.createElement('div');
-    document.body.append(root);
-    const fetchImpl = vi.fn(async (input: string) => {
-      const path = new URL(input, 'https://test.local').pathname;
-      if (path === '/api/games') return json([]);
-      if (path === '/api/players') return json([]);
-      if (path === '/api/me') return json(me);
-      if (path === '/api/chat') return json([]);
-      return json({});
-    });
-    const app = new App({
-      root,
-      storage: storageWithSession(),
-      fetch: (input) => fetchImpl(input),
-      createSocket: () => new FakeSocket() as unknown as WebSocket,
-      socketBase: 'wss://test.local',
-      languages: ['fr'],
-      installer: new Installer({ userAgent: '', standalone: true }),
-    });
-    app.start();
-    await vi.waitFor(() => expect(root.querySelector('.brand')).not.toBeNull());
-    const socket = FakeSocket.instances[0];
-    if (!socket) throw new Error('pas de connexion');
-    socket.open();
-
-    // D'autres toasts (chargements simulés) peuvent précéder : seul celui de la célébration compte.
-    for (const toast of document.querySelectorAll('.toast')) toast.remove();
-    socket.receive({
-      type: 'celebrate',
-      celebration: { player: 'friend1', name: 'Ami', game: 'pandas', key: 'c:1', reason: 'record', at: Date.now() },
-    });
-
-    expect(document.querySelector('.toast')?.textContent).toBe(PLATFORM_STRINGS.fr.celebrateRecord('Ami'));
-    expect(root.querySelector('.brand')).not.toBeNull();
   });
 });

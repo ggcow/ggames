@@ -52,8 +52,8 @@ export class ChatThrottle {
   }
 }
 
-/** Laisse passer au plus un message par joueur et par intervalle, en mémoire du Durable Object. */
-class PlayerCooldown {
+/** Laisse passer au plus une réaction par joueur et par intervalle, en mémoire du Durable Object. */
+export class ReactionThrottle {
   private readonly last = new Map<string, number>();
   private readonly cooldownMs: number;
 
@@ -68,9 +68,3 @@ class PlayerCooldown {
     return true;
   }
 }
-
-/** Laisse passer au plus une réaction par joueur et par intervalle. */
-export class ReactionThrottle extends PlayerCooldown {}
-
-/** Laisse passer au plus une célébration par joueur et par intervalle. */
-export class CelebrateThrottle extends PlayerCooldown {}

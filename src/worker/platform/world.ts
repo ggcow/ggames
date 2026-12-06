@@ -7,14 +7,6 @@ import { type GameDefinition, isAtLeastAsGood } from '../../shared/games/game.ts
 import { findGame, GAMES } from '../../shared/games/registry.ts';
 import { isAvatar, pickAvatar } from '../../shared/platform/avatars.ts';
 import {
-  CELEBRATE_COOLDOWN_MS,
-  COINS_PER_WIN,
-  DIAMOND_FIRST_WIN,
-  DIAMOND_PERFECT,
-  DIAMOND_RECORD,
-  type DiamondReason,
-} from '../../shared/platform/economy.ts';
-import {
   type Account,
   type ChatMessage,
   type ClientMessage,
@@ -34,7 +26,6 @@ import {
   parseClientMessage,
   parseDuration,
   type RaceVoice,
-  type Reward,
   type Run,
   type RunStatus,
   type SavedRun,
@@ -48,7 +39,7 @@ import { createId, createToken, hashPassword, sha256, verifyPassword } from './c
 import { fail, ok, type Result } from './result.ts';
 import { migrate } from './schema.ts';
 import { PlatformStore, uniqueKey } from './store.ts';
-import { CelebrateThrottle, ChatThrottle, LoginThrottle, ReactionThrottle } from './throttle.ts';
+import { ChatThrottle, LoginThrottle, ReactionThrottle } from './throttle.ts';
 
 /** Garde-fous : plateforme entre amis à inscription libre. */
 export const QUOTAS = { players: 200 } as const;
@@ -77,7 +68,6 @@ export class World extends DurableObject<Env> {
   private readonly throttle = new LoginThrottle(10, 10 * 60 * 1000);
   private readonly reactionThrottle = new ReactionThrottle(1000);
   private readonly chatThrottle = new ChatThrottle(5, 10_000);
-  private readonly celebrateThrottle = new CelebrateThrottle(CELEBRATE_COOLDOWN_MS);
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -106,7 +96,7 @@ export class World extends DurableObject<Env> {
     };
     this.store.insertPlayer(player, login, await hashPassword(password));
     this.broadcast({ type: 'changed', game: null });
-    return ok(await this.openSession({ ...player, login, coins: 0, diamonds: 0 }));
+    return ok(await this.openSession({ ...player, login }));
   }
 
   async login(rawLogin: unknown, password: unknown): Promise<Result<SessionResponse>> {
@@ -451,55 +441,11 @@ export class World extends DurableObject<Env> {
     if (this.lockedUntil(game, me.id, Date.now() - duration)[key] !== undefined) return fail(403, 'cooldown');
     const run = this.verifiedRun(game, me, key, status, duration, replay);
     if (!run) return fail(400, 'invalid replay');
-    const now = Date.now();
-    const reward = this.reward(game, me.id, key, run);
     this.store.insertRun(run);
     this.store.deleteSavedRun(me.id, game.id, key);
-    if (reward.coins > 0 || reward.diamonds > 0) {
-      this.store.addRewards(me.id, reward.coins, reward.diamonds);
-    }
-    const reason = reward.reasons[0];
-    if (reward.diamonds > 0 && reason && this.celebrateThrottle.allow(me.id, now)) {
-      this.broadcast({
-        type: 'celebrate',
-        celebration: { player: me.id, name: me.name, game: game.id, key, reason, at: now },
-      });
-    }
     this.broadcast({ type: 'changed', game: game.id });
     const { replay: _replay, ...summary } = run;
-    return ok({
-      run: summary,
-      records: this.store.records(game.id, game.scoreOrder, key)[key] ?? [],
-      reward,
-      balances: this.store.balances(me.id),
-    });
-  }
-
-  /** Récompense d'une partie gagnée, calculée avant son enregistrement ; nulle pour une défaite. */
-  private reward(game: GameDefinition, player: PlayerId, key: string, run: Run): Reward {
-    if (run.status !== 'won') return { coins: 0, diamonds: 0, reasons: [] };
-    const reasons: DiamondReason[] = [];
-    let diamonds = 0;
-    if (game.bestPossible(key) === run.value) {
-      reasons.push('perfect');
-      diamonds += DIAMOND_PERFECT;
-    }
-    if (this.beatsRecord(game, key, run.value)) {
-      reasons.push('record');
-      diamonds += DIAMOND_RECORD;
-    }
-    if (!this.store.hasWon(game.id, player, key)) {
-      reasons.push('firstWin');
-      diamonds += DIAMOND_FIRST_WIN;
-    }
-    return { coins: COINS_PER_WIN, diamonds, reasons };
-  }
-
-  /** Vrai si `value` bat strictement le meilleur score global actuel de la clé ; une égalité n'est pas un record. */
-  private beatsRecord(game: GameDefinition, key: string, value: number): boolean {
-    const best = this.store.records(game.id, game.scoreOrder, key)[key]?.[0];
-    if (!best) return true;
-    return game.scoreOrder === 'asc' ? value < best.value : value > best.value;
+    return ok({ run: summary, records: this.store.records(game.id, game.scoreOrder, key)[key] ?? [] });
   }
 
   /**

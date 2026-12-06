@@ -131,24 +131,6 @@ describe('messages temps réel', () => {
     expect(parseServerMessage('{"type":"reaction"}')).toBeNull();
   });
 
-  it('parse une célébration et rejette ses champs invalides', () => {
-    const celebration = { player: 'abc123', name: 'Léa', game: 'fioles', key: 'c:1', reason: 'perfect', at: 123 };
-    expect(parseServerMessage(JSON.stringify({ type: 'celebrate', celebration }))).toEqual({
-      type: 'celebrate',
-      celebration,
-    });
-    expect(
-      parseServerMessage(JSON.stringify({ type: 'celebrate', celebration: { ...celebration, reason: 'inconnu' } })),
-    ).toBeNull();
-    expect(
-      parseServerMessage(JSON.stringify({ type: 'celebrate', celebration: { ...celebration, game: 'Fioles' } })),
-    ).toBeNull();
-    expect(
-      parseServerMessage(JSON.stringify({ type: 'celebrate', celebration: { ...celebration, at: 0 } })),
-    ).toBeNull();
-    expect(parseServerMessage('{"type":"celebrate"}')).toBeNull();
-  });
-
   it('parse un message de salon et rejette ses champs invalides', () => {
     const message = { id: 'abc123', player: 'def456', name: 'Léa', text: 'bonjour', at: 123 };
     expect(parseServerMessage(JSON.stringify({ type: 'chat', message }))).toEqual({ type: 'chat', message });

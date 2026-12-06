@@ -7,7 +7,7 @@ import { AVATARS } from '../../src/shared/platform/avatars.ts';
 import type { Account } from '../../src/shared/platform/protocol.ts';
 
 const t = PLATFORM_STRINGS.fr;
-const me: Account = { id: 'abc123', name: 'Léa', created: 1, login: 'lea', avatar: '🐶', coins: 0, diamonds: 0 };
+const me: Account = { id: 'abc123', name: 'Léa', created: 1, login: 'lea', avatar: '🐶' };
 
 type Reply = { status: number; body: unknown };
 

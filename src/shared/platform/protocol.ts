@@ -3,7 +3,6 @@
 // Le contenu des champs `key`, `replay` et `state` est défini par chaque jeu (voir shared/games).
 
 import type { Avatar } from './avatars.ts';
-import { type DiamondReason, isDiamondReason } from './economy.ts';
 import { isReactionCode, type ReactionCode } from './reactions.ts';
 import { cleanText, isId, isRecord, parseJson } from './validate.ts';
 
@@ -39,8 +38,6 @@ export interface PlayerInfo {
 /** Compte du joueur connecté : son identifiant de connexion n'est jamais montré aux autres. */
 export interface Account extends PlayerInfo {
   login: string;
-  coins: number;
-  diamonds: number;
 }
 
 /** Issue d'une partie. `abandoned` : quittée avant la fin. */
@@ -155,17 +152,9 @@ export interface SubmitRunRequest {
   durationMs: number;
   replay: string;
 }
-/** Récompense d'une partie, calculée par le serveur en rejouant le replay. */
-export interface Reward {
-  coins: number;
-  diamonds: number;
-  reasons: DiamondReason[];
-}
 export interface SubmitRunResponse {
   run: RunSummary;
   records: RecordEntry[];
-  reward: Reward;
-  balances: { coins: number; diamonds: number };
 }
 /** Partie en cours conservée pour être reprise : le replay et le temps déjà passé dessus. */
 export interface SavedRun {
@@ -223,16 +212,6 @@ export interface ReactionNotice {
   at: number;
 }
 
-/** Célébration diffusée à tous quand un joueur gagne des diamants. */
-export interface CelebrationNotice {
-  player: PlayerId;
-  name: string;
-  game: GameId;
-  key: string;
-  reason: DiamondReason;
-  at: number;
-}
-
 /** Message du salon global, conservé quelques jours côté serveur. */
 export interface ChatMessage {
   id: string;
@@ -286,7 +265,6 @@ export type ClientMessage =
 export type ServerMessage =
   | { type: 'presence'; online: Presence[] }
   | { type: 'reaction'; reaction: ReactionNotice }
-  | { type: 'celebrate'; celebration: CelebrationNotice }
   | { type: 'chat'; message: ChatMessage }
   | { type: 'voice'; note: VoiceNote }
   | { type: 'race_voice'; note: RaceVoice }
@@ -377,15 +355,6 @@ function parseReaction(value: unknown): ReactionNotice | null {
   return { game, key, player, name, code, at };
 }
 
-export function parseCelebration(value: unknown): CelebrationNotice | null {
-  if (!isRecord(value)) return null;
-  const { player, name, game, key, reason } = value;
-  const at = value['at'];
-  if (!isId(player) || !isShortString(name, LIMITS.name) || !isGameId(game)) return null;
-  if (!isShortString(key, LIMITS.key) || !isDiamondReason(reason) || !isTimestamp(at)) return null;
-  return { player, name, game, key, reason, at };
-}
-
 function parseChatMessage(value: unknown): ChatMessage | null {
   if (!isRecord(value)) return null;
   const { id, player, name, text } = value;
@@ -441,10 +410,6 @@ export function parseServerMessage(raw: string): ServerMessage | null {
   if (msg['type'] === 'reaction') {
     const reaction = parseReaction(msg['reaction']);
     return reaction ? { type: 'reaction', reaction } : null;
-  }
-  if (msg['type'] === 'celebrate') {
-    const celebration = parseCelebration(msg['celebration']);
-    return celebration ? { type: 'celebrate', celebration } : null;
   }
   if (msg['type'] === 'chat') {
     const message = parseChatMessage(msg['message']);
