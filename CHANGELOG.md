@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.43](https://github.com/ggcow/ggames/compare/v0.5.42...v0.5.43) (2026-12-06)
+
+### Fonctionnalités
+
+* **platform:** gagner des pièces et des diamants en jouant ([86b9cb4](https://github.com/ggcow/ggames/commit/86b9cb44dd03d21fba4c9af558e9a334f704e41e))
+
 ## [0.5.42](https://github.com/ggcow/ggames/compare/v0.5.41...v0.5.42) (2026-12-06)
 
 ### Fonctionnalités
