@@ -1,10 +1,11 @@
-# Déploie l'environnement de test à chaque push sur main.
+# Déploie l'environnement de test à chaque push sur une branche autre que main.
+# Main est réservée à la production et à sa release automatique.
 # Secrets requis : CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
 name: Staging
 
 on:
   push:
-    branches: [main]
+    branches-ignore: [main]
   workflow_dispatch:
 
 concurrency: staging

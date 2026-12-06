@@ -294,11 +294,14 @@ Aucune modification de la plateforme ne doit être nécessaire. Si elle l'est, c
 - Un commit = un changement cohérent qui passe `npm run check`. Pas de commit « wip » ni « fix typo » isolé
   d'un changement qu'il corrige.
 - Hook `pre-commit` : Biome sur les fichiers indexés + vérification des types.
-- Environnement de test : chaque push sur `main` déploie `ggames-staging` via `staging.yml`, avec sa propre
-  base Durable Object.
-- Livraison : `npm run release` sur `main` (met à jour `CHANGELOG.md` et `package.json`, crée le tag `vX.Y.Z`),
-  puis `git push origin main` et `git push origin vX.Y.Z`. Le tag est poussé séparément pour déclencher
-  `deploy.yml`, qui déploie la production.
+- **Une branche = un aperçu.** Chaque push sur une branche autre que `main` déploie `ggames-staging` via
+  `staging.yml`, avec sa propre base Durable Object. On peut donc travailler et voir le résultat sans toucher à la
+  production.
+- **`main` = production.** Chaque push sur `main` lance `release.yml` : `npm run check`, montée de version,
+  `CHANGELOG.md`, commit de release, tag `vX.Y.Z`, puis déploiement production. Le tag reste aussi utilisable
+  manuellement via `deploy.yml`.
+- Un travail commencé mais mis en pause reste sur sa branche (`feat/…`). Pour le retirer de `main`, on utilise un
+  commit de revert ; on ne réécrit pas l'historique publié.
 - Jamais de `--no-verify`, de réécriture d'historique publié ni de force push sur `main`.
 
 ## graphify
