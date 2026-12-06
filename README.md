@@ -99,8 +99,8 @@ npm run deploy:staging
 
 Déploie le Worker `ggames-api-staging` et le site `https://ggames-staging.pages.dev`. Cet environnement a
 sa propre base Durable Object : les comptes et les parties de test ne touchent jamais la production.
-Le workflow `staging.yml` fait ce déploiement à chaque push sur `main` ; la production reste réservée aux
-tags de version.
+Le workflow `staging.yml` fait ce déploiement à chaque push sur une branche autre que `main` ; la production
+reste réservée à `main` et à ses tags de version.
 
 ## Mise en place sur un compte Cloudflare
 
@@ -118,12 +118,17 @@ Déjà fait pour le compte actuel ; à refaire uniquement sur un nouveau compte.
 
 ## Livraisons
 
+Chaque push sur `main` déclenche `release.yml` : vérifications, montée de version, `CHANGELOG.md`, commit de
+release, tag `vX.Y.Z`, puis déploiement en production. Rien à lancer à la main.
+
+Pour une livraison manuelle :
+
 ```sh
 npm run release            # calcule la version, met à jour CHANGELOG.md, crée le commit et le tag
 git push origin main       # pousse le commit de release
 git push origin vX.Y.Z     # pousse le tag : déclenche le déploiement en production
 ```
 
-Le tag est poussé séparément du commit pour déclencher le workflow `Deploy`. Chaque push sur `main`
-déploie aussi l'environnement de test. Le déploiement automatique demande deux secrets dans le dépôt
+Le tag reste utilisable seul pour redéployer une version via `deploy.yml`. Chaque branche autre que `main`
+déploie l'environnement de test à chaque push. Le déploiement automatique demande deux secrets dans le dépôt
 GitHub : `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`.
