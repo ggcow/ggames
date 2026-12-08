@@ -8,7 +8,7 @@ import {
   renderMiniGrid,
 } from '../../src/client/games/pandas/board.ts';
 import { pandasClient } from '../../src/client/games/pandas/index.ts';
-import { mountPandasPlay } from '../../src/client/games/pandas/play.ts';
+import { encodeMarks, mountPandasPlay } from '../../src/client/games/pandas/play.ts';
 import { mountPandasReplay } from '../../src/client/games/pandas/replay.ts';
 import { pandasStatus } from '../../src/client/games/pandas/status.ts';
 import { PANDAS_STRINGS } from '../../src/client/games/pandas/strings.ts';
@@ -126,40 +126,45 @@ describe('partie', () => {
     expect([...host.querySelectorAll('.controls button')].map((button) => button.textContent)).toEqual([fr.restart]);
   });
 
-  it('reprend une partie en cours depuis son replay', () => {
+  it('reprend une partie en cours depuis son replay et ses croix', () => {
     const host = document.createElement('div');
     const first = solution[0];
     if (first === undefined) throw new Error('solution attendue');
     const replay = encodeActions([first]);
+    const memo = encodeMarks(new Set([6, 12]));
     const onProgress = vi.fn();
     const unmount = mountPandasPlay(host, {
       grid,
       resume: replay,
+      memo,
       strings: fr,
       onProgress,
       onWin: vi.fn(),
       onLose: vi.fn(),
     });
     expect(host.querySelectorAll('.pd-cell.panda')).toHaveLength(1);
-    expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 1, replay }));
+    expect(cells(host)[6]?.textContent).toBe('✕');
+    expect(cells(host)[12]?.textContent).toBe('✕');
+    expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 1, replay, memo }));
     unmount();
   });
 
-  it('met et enlève une croix d’un toucher, sans tentative', () => {
+  it('met et enlève une croix d’un toucher, sans tentative, et l’enregistre pour la reprise', () => {
     const { host, onProgress } = mount();
     const calls = onProgress.mock.calls.length;
     cells(host)[6]?.click();
     expect(cells(host)[6]?.textContent).toBe('✕');
     expect(cells(host)[6]?.getAttribute('aria-label')).toBe('Ligne 2, colonne 2, écartée');
+    expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 0, replay: '', memo: '6' }));
+    expect(onProgress.mock.calls.length).toBeGreaterThan(calls);
     pause();
     cells(host)[6]?.click();
     expect(cells(host)[6]?.textContent).toBe('');
-    expect(onProgress).toHaveBeenCalledTimes(calls);
+    expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 0, replay: '' }));
   });
 
   it('ne tente rien d’un double toucher, d’un clic droit ni de touchers trop espacés', () => {
     const { host, onProgress } = mount();
-    const calls = onProgress.mock.calls.length;
     cells(host)[8]?.click();
     cells(host)[8]?.click();
     expect(cells(host)[8]?.textContent).toBe('');
@@ -169,7 +174,7 @@ describe('partie', () => {
     pause();
     cells(host)[8]?.click();
     expect(cells(host)[8]?.textContent).toBe('✕');
-    expect(onProgress).toHaveBeenCalledTimes(calls);
+    expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 0, replay: '' }));
   });
 
   it('pose un panda bien placé d’un triple toucher', () => {

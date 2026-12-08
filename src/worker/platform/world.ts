@@ -463,7 +463,8 @@ export class World extends DurableObject<Env> {
 
   /**
    * Conserve une partie en cours, sans l'enregistrer comme jouée : elle sera reprise au prochain chargement du
-   * niveau. Un replay vide efface la partie conservée. Une partie déjà gagnée n'a rien à reprendre.
+   * niveau. Un replay et des données propres au client vides effacent la partie conservée. Une partie déjà gagnée
+   * n'a rien à reprendre.
    */
   async saveRun(
     token: unknown,
@@ -471,6 +472,7 @@ export class World extends DurableObject<Env> {
     key: unknown,
     durationMs: unknown,
     replay: unknown,
+    memo: unknown,
   ): Promise<Result<SavedRun>> {
     const me = await this.authenticate(token);
     if (!me) return unauthorized();
@@ -479,16 +481,18 @@ export class World extends DurableObject<Env> {
     const duration = parseDuration(durationMs);
     if (typeof key !== 'string' || !game.isValidKey(key) || duration === null) return fail(400, 'invalid run');
     if (typeof replay !== 'string' || replay.length > LIMITS.replay) return fail(400, 'invalid run');
+    const extra = memo ?? '';
+    if (typeof extra !== 'string' || extra.length > LIMITS.memo) return fail(400, 'invalid run');
     if (!this.canPlay(game, me.id, key)) return fail(403, 'locked');
     if (this.lockedUntil(game, me.id, Date.now() - duration)[key] !== undefined) return fail(403, 'cooldown');
-    if (replay === '') {
+    if (replay === '' && extra === '') {
       this.store.deleteSavedRun(me.id, game.id, key);
-      return ok({ durationMs: duration, replay });
+      return ok({ durationMs: duration, replay, memo: extra });
     }
     const outcome = game.replay(key, replay);
     if (!outcome || outcome.finished) return fail(400, 'invalid replay');
-    this.store.saveRunState(me.id, game.id, key, duration, replay, Date.now());
-    return ok({ durationMs: duration, replay });
+    this.store.saveRunState(me.id, game.id, key, duration, replay, extra, Date.now());
+    return ok({ durationMs: duration, replay, memo: extra });
   }
 
   /** Efface la partie en cours d'un joueur sur une clé, par exemple quand il recommence à zéro. */

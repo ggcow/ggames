@@ -188,7 +188,7 @@ const ROUTE_TABLE: readonly Route[] = [
     method: 'PUT',
     pattern: new RegExp(`^/api/games/${GAME}/saves/([^/]+)$`),
     handler: withBody(async (b, { world, token, params }) =>
-      toResponse(await world.saveRun(token, params[0], decodeKey(params[1]), b['durationMs'], b['replay'])),
+      toResponse(await world.saveRun(token, params[0], decodeKey(params[1]), b['durationMs'], b['replay'], b['memo'])),
     ),
   },
   {

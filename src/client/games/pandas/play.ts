@@ -24,13 +24,26 @@ export interface PandasPlayOptions {
   grid: Grid;
   /** Replay d'une partie en cours à reprendre. */
   resume?: string;
+  /** Croix de repérage d'une partie à reprendre, hors replay. */
+  memo?: string;
   strings: PandasStrings;
-  onProgress(update: { state: string; value: number; replay: string }): void;
+  onProgress(update: { state: string; value: number; replay: string; memo?: string }): void;
   onWin(replay: string): void;
   onLose(replay: string): void;
 }
 
 const START: PandasState = { pandas: [], misses: [] };
+
+/**
+ * Croix de repérage d'un écran : cases en décimal, séparées par un point, dans l'ordre croissant. Elles ne font
+ * pas partie du replay : ce format sert seulement à retrouver l'écran d'une partie reprise.
+ */
+export const encodeMarks = (marks: ReadonlySet<number>): string => [...marks].sort((a, b) => a - b).join('.');
+
+export function decodeMarks(text: string): Set<number> {
+  if (text === '') return new Set();
+  return /^\d+(\.\d+)*$/.test(text) ? new Set(text.split('.').map(Number)) : new Set();
+}
 
 export function mountPandasPlay(host: HTMLElement, options: PandasPlayOptions): () => void {
   const { grid, strings } = options;
@@ -52,6 +65,16 @@ export function mountPandasPlay(host: HTMLElement, options: PandasPlayOptions): 
     }
   }
 
+  if (options.memo !== undefined) {
+    const savedMarks = decodeMarks(options.memo);
+    for (const mark of savedMarks) {
+      if (mark < 0 || mark >= grid.size * grid.size || state.pandas.includes(mark) || state.misses.includes(mark)) {
+        savedMarks.delete(mark);
+      }
+    }
+    marks = savedMarks;
+  }
+
   const restart = frameButton(strings.restart, () => reset());
   const table = mountPuzzleFrame(host, { buttons: [restart] });
   host.append(h('p', { class: 'pd-hint' }, strings.hint(minutesLeft(LOSS_COOLDOWN_MS))));
@@ -68,12 +91,15 @@ export function mountPandasPlay(host: HTMLElement, options: PandasPlayOptions): 
     table.classList.toggle('solved', isSolved(grid, state.pandas));
   };
 
-  const report = () =>
+  const report = () => {
+    const memo = encodeMarks(marks);
     options.onProgress({
       state: liveState(grid, state.pandas, state.misses.length),
       value: cells.length,
       replay: encodeActions(cells),
+      ...(memo === '' ? {} : { memo }),
     });
+  };
 
   /** Met ou enlève la croix d'une case encore libre. */
   const setMark = (cell: number, marked: boolean) => {
@@ -83,6 +109,7 @@ export function mountPandasPlay(host: HTMLElement, options: PandasPlayOptions): 
     else marks.delete(cell);
     missed = undefined;
     render();
+    report();
   };
 
   /** Tente de poser un panda : il reste s'il est bien placé, sinon la case est marquée en erreur. */

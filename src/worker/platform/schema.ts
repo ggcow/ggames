@@ -161,6 +161,11 @@ const MIGRATIONS: readonly string[] = [
     PRIMARY KEY (player, game, key)
   );
   `,
+  // Le replay ne décrit que les coups qui comptent : les données propres à l'écran du joueur (croix de repérage
+  // de Pandas) l'accompagnent séparément pour retrouver le plateau exact à la reprise.
+  `
+  ALTER TABLE saved_runs ADD COLUMN memo TEXT NOT NULL DEFAULT '';
+  `,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

@@ -219,6 +219,24 @@ describe('schéma', () => {
     });
   });
 
+  it('ajoute les données propres au client aux parties en cours, vides pour les anciennes', async () => {
+    await runInDurableObject(world(), (_instance, state) => {
+      const { sql } = state.storage;
+      sql.exec(
+        "INSERT INTO players (id, name, name_key, login, login_key, password_hash, created, avatar) VALUES ('xyz789', 'Léa', 'léa', 'lea', 'lea', 'x', 1, NULL)",
+      );
+      sql.exec('ALTER TABLE saved_runs DROP COLUMN memo');
+      sql.exec(
+        "INSERT INTO saved_runs (player, game, key, replay, duration_ms, updated) VALUES ('xyz789', 'pandas', 'c:1', '', 1, 1)",
+      );
+      sql.exec('UPDATE schema_version SET version = 14');
+      migrate(sql);
+      expect(sql.exec<{ memo: string }>('SELECT memo FROM saved_runs').one().memo).toBe('');
+      sql.exec("DELETE FROM saved_runs WHERE player = 'xyz789'");
+      sql.exec("DELETE FROM players WHERE id = 'xyz789'");
+    });
+  });
+
   it('supprime les victoires Pandas obtenues malgré des erreurs, et garde le reste', async () => {
     await runInDurableObject(world(), (_instance, state) => {
       const { sql } = state.storage;

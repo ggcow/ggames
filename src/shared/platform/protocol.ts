@@ -19,6 +19,7 @@ export const LIMITS = {
   voiceDurationMs: 30_000,
   voiceBytes: 1_000_000,
   replay: 20_000,
+  memo: 4_000,
   state: 512,
   value: 1_000_000,
   durationMs: 24 * 3600 * 1000,
@@ -156,12 +157,16 @@ export interface SubmitRunResponse {
   run: RunSummary;
   records: RecordEntry[];
 }
-/** Partie en cours conservée pour être reprise : le replay et le temps déjà passé dessus. */
+/**
+ * Partie en cours conservée pour être reprise : le replay, le temps déjà passé dessus et les données propres au
+ * client que le replay ne porte pas (croix de repérage de Pandas, par exemple).
+ */
 export interface SavedRun {
   durationMs: number;
   replay: string;
+  memo: string;
 }
-/** Remplace la partie en cours d'un joueur sur une clé ; un replay vide l'efface. */
+/** Remplace la partie en cours d'un joueur sur une clé ; un replay et des données vides l'effacent. */
 export type SaveRunRequest = SavedRun;
 export interface ErrorResponse {
   error: string;
@@ -299,7 +304,12 @@ export const parseDuration = (value: unknown): number | null =>
 /** Partie en cours reçue du serveur. */
 export function isSavedRun(value: unknown): value is SavedRun {
   if (!isRecord(value)) return false;
-  return typeof value['replay'] === 'string' && parseDuration(value['durationMs']) !== null;
+  return (
+    typeof value['replay'] === 'string' &&
+    typeof value['memo'] === 'string' &&
+    value['memo'].length <= LIMITS.memo &&
+    parseDuration(value['durationMs']) !== null
+  );
 }
 
 const isShortString = (value: unknown, max: number): value is string =>
