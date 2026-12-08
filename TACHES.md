@@ -19,7 +19,7 @@ Les étapes complètes sont dans [`AGENTS.md`](AGENTS.md#avant-de-toucher-au-cod
 | ------------------------------ | ------------------------------- | -------------------------------------------- | ---------- | -------------------------------- |
 | Production                     | `main`                          | —                                            | Production | https://ggames-cw2.pages.dev     |
 | Pièces, diamants et animations | `feat/economie-pieces-diamants` | [#1](https://github.com/ggcow/ggames/pull/1) | En pause   | https://ggames-staging.pages.dev |
-| Sauvegarde de l'état client    | `fix/sauvegarde-etat-client`    | À ouvrir                                     | En cours   | https://ggames-staging.pages.dev |
+| Sauvegarde de l'état client    | `fix/sauvegarde-etat-client`    | [#3](https://github.com/ggcow/ggames/pull/3) | En cours   | https://ggames-staging.pages.dev |
 
 ## Règles
 
