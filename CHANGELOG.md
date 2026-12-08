@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.48](https://github.com/ggcow/ggames/compare/v0.5.47...v0.5.48) (2026-12-08)
+
+### Corrections
+
+* **platform:** conserver l'état propre au client avec la partie en cours ([a937f2d](https://github.com/ggcow/ggames/commit/a937f2d893afb9712c9e87ca24ffa32472df900c))
+
+### Documentation
+
+* relier la tâche de sauvegarde à sa PR draft ([92b9cb5](https://github.com/ggcow/ggames/commit/92b9cb596987749240193aaf999e5d4a5e49b9f9))
+* retirer la tâche de sauvegarde, livrée ([65063e2](https://github.com/ggcow/ggames/commit/65063e271c9f7bb7098fb6fabbf82fd8b1e69635))
+
 ## [0.5.47](https://github.com/ggcow/ggames/compare/v0.5.46...v0.5.47) (2026-12-06)
 
 ### Fonctionnalités
