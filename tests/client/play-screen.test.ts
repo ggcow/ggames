@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { pandasClient } from '../../src/client/games/pandas/index.ts';
+import { encodeMarks } from '../../src/client/games/pandas/play.ts';
 import { ApiClient } from '../../src/client/platform/api.ts';
 import { ChatStore } from '../../src/client/platform/chat.ts';
 import type { AppContext } from '../../src/client/platform/context.ts';
@@ -157,10 +158,48 @@ describe('partie en cours', () => {
     const replay = encodePandas([first]);
     const host = document.createElement('div');
     const requests: RequestLog[] = [];
-    mountPlay(host, context(vi.fn(), [], state, { durationMs: 5000, replay }, requests), pandasClient, 'c:1');
+    mountPlay(
+      host,
+      context(vi.fn(), [], state, { durationMs: 5000, replay, memo: encodeMarks(new Set([6])) }, requests),
+      pandasClient,
+      'c:1',
+    );
     await settle();
     expect(host.querySelectorAll('.pd-cell.panda')).toHaveLength(1);
+    expect(host.querySelectorAll<HTMLButtonElement>('.pd-cell')[6]?.textContent).toBe('✕');
     expect(requests.some((request) => request.path === '/api/games/pandas/saves/c%3A1')).toBe(true);
+  });
+
+  it('reprend une partie dont seules les croix ont été enregistrées', async () => {
+    const host = document.createElement('div');
+    mountPlay(
+      host,
+      context(vi.fn(), [], state, { durationMs: 5000, replay: '', memo: encodeMarks(new Set([6])) }),
+      pandasClient,
+      'c:1',
+    );
+    await settle();
+    expect(host.querySelectorAll('.pd-cell.panda')).toHaveLength(0);
+    expect(host.querySelectorAll<HTMLButtonElement>('.pd-cell')[6]?.textContent).toBe('✕');
+  });
+
+  it('enregistre une croix seule, sans tentative, pour la retrouver à la reprise', async () => {
+    const host = document.createElement('div');
+    const requests: RequestLog[] = [];
+    const screen = mountPlay(host, context(vi.fn(), [], state, null, requests), pandasClient, 'c:1');
+    await settle();
+    host.querySelectorAll<HTMLButtonElement>('.pd-cell')[6]?.click();
+    expect(host.querySelectorAll<HTMLButtonElement>('.pd-cell')[6]?.textContent).toBe('✕');
+    screen.dispose?.();
+    await vi.waitFor(() =>
+      expect(requests.some((request) => request.method === 'PUT' && request.path.endsWith('/saves/c%3A1'))).toBe(true),
+    );
+    const put = requests.find((request) => request.method === 'PUT' && request.path.endsWith('/saves/c%3A1'));
+    expect(JSON.parse(put?.body ?? 'null')).toEqual({
+      durationMs: expect.any(Number),
+      replay: '',
+      memo: '6',
+    });
   });
 
   it('enregistre la partie quittée en cours, sans la compter abandonnée', async () => {
@@ -179,6 +218,7 @@ describe('partie en cours', () => {
     expect(JSON.parse(put?.body ?? 'null')).toEqual({
       durationMs: expect.any(Number),
       replay: encodePandas([first]),
+      memo: '',
     });
     expect(requests.some((request) => request.path.endsWith('/runs'))).toBe(false);
   });

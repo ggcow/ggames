@@ -15,6 +15,7 @@ import type {
   SavedRun,
   SubmitRunResponse,
 } from '../../src/shared/platform/protocol.ts';
+import { LIMITS } from '../../src/shared/platform/protocol.ts';
 import type { World } from '../../src/worker/platform/world.ts';
 import { bouquetsWin } from '../support/bouquets.ts';
 import { couteauxLoss, couteauxWin, couteauxWinWithMiss } from '../support/couteaux.ts';
@@ -340,23 +341,32 @@ describe('parties', () => {
 
 describe('parties en cours', () => {
   const path = '/api/games/fioles/saves/c%3A1';
-  const save = (token: string, durationMs: number, replay: string) =>
-    call<SavedRun>(path, { method: 'PUT', token, body: { durationMs, replay } });
+  const save = (token: string, durationMs: number, replay: string, memo = '') =>
+    call<SavedRun>(path, { method: 'PUT', token, body: { durationMs, replay, memo } });
 
-  it('conserve le replay d’une partie en cours, puis l’efface', async () => {
+  it('conserve le replay et les données propres au client d’une partie en cours, puis les efface', async () => {
     const me = await newPlayer();
     const partial = WIN_1.slice(0, 2);
     expect((await call<SavedRun | null>(path, { token: me.token })).body).toBeNull();
 
-    const saved = await save(me.token, 12_000, partial);
+    const saved = await save(me.token, 12_000, partial, '6.12');
     expect(saved.status).toBe(200);
-    expect(saved.body).toEqual({ durationMs: 12_000, replay: partial });
+    expect(saved.body).toEqual({ durationMs: 12_000, replay: partial, memo: '6.12' });
     expect((await call<SavedRun | null>(path, { token: me.token })).body).toEqual({
       durationMs: 12_000,
       replay: partial,
+      memo: '6.12',
     });
 
-    // Un replay vide efface la partie conservée.
+    // Des croix seules, sans tentative, suffisent à conserver la partie en cours.
+    expect((await save(me.token, 1_000, '', '6')).status).toBe(200);
+    expect((await call<SavedRun | null>(path, { token: me.token })).body).toEqual({
+      durationMs: 1_000,
+      replay: '',
+      memo: '6',
+    });
+
+    // Un replay et des données vides effacent la partie conservée.
     expect((await save(me.token, 0, '')).status).toBe(200);
     expect((await call<SavedRun | null>(path, { token: me.token })).body).toBeNull();
 
@@ -369,6 +379,7 @@ describe('parties en cours', () => {
     const me = await newPlayer();
     expect((await save(me.token, 1, WIN_1)).status).toBe(400);
     expect((await save(me.token, 1, 'zz')).status).toBe(400);
+    expect((await save(me.token, 1, WIN_1.slice(0, 2), 'x'.repeat(LIMITS.memo + 1))).status).toBe(400);
     expect(
       (
         await call('/api/games/fioles/saves/c%3A0', {

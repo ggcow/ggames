@@ -232,17 +232,17 @@ apparaît que s'il y joue en direct.
 
 ### Modèle de données (SQLite du Durable Object `World`)
 
-| Table                   | Contenu                                                                               |
-| ----------------------- | ------------------------------------------------------------------------------------- |
-| `players`               | compte : id, pseudo et identifiant (uniques sans casse), animal (unique), hash PBKDF2 |
-| `sessions`              | jetons de session (hash SHA-256), un par appareil connecté                            |
-| `runs`                  | chaque partie : jeu, clé, joueur, statut, score, durée, replay, date                  |
-| `saved_runs`            | partie en cours : joueur, jeu, clé, replay, durée, date de mise à jour                |
-| `chat_messages`         | messages du salon global : joueur, texte, date                                        |
-| `voice_notes`           | notes vocales du salon : joueur, durée, type MIME, audio, date                        |
-| `race_voices`           | notes vocales de course : jeu, niveau, joueur, audio, date                            |
-| `race_voice_recipients` | destinataires d'une note de course                                                    |
-| `race_voice_reads`      | lecture d'une note de course par un destinataire                                      |
+| Table                   | Contenu                                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------------- |
+| `players`               | compte : id, pseudo et identifiant (uniques sans casse), animal (unique), hash PBKDF2             |
+| `sessions`              | jetons de session (hash SHA-256), un par appareil connecté                                        |
+| `runs`                  | chaque partie : jeu, clé, joueur, statut, score, durée, replay, date                              |
+| `saved_runs`            | partie en cours : joueur, jeu, clé, replay, données propres au client, durée, date de mise à jour |
+| `chat_messages`         | messages du salon global : joueur, texte, date                                                    |
+| `voice_notes`           | notes vocales du salon : joueur, durée, type MIME, audio, date                                    |
+| `race_voices`           | notes vocales de course : jeu, niveau, joueur, audio, date                                        |
+| `race_voice_recipients` | destinataires d'une note de course                                                                |
+| `race_voice_reads`      | lecture d'une note de course par un destinataire                                                  |
 
 Progression, classements et statistiques sont calculés à partir de `runs` (requêtes dans `store.ts`).
 La présence en temps réel vit dans les WebSockets en hibernation, pas en base.

@@ -47,7 +47,7 @@ type RunRow = {
   ended: number;
 };
 type RunWithReplayRow = RunRow & { replay: string };
-type SavedRunRow = { duration_ms: number; replay: string };
+type SavedRunRow = { duration_ms: number; replay: string; memo: string };
 type ProgressRow = { player: string; completed: number; runs: number; play_time: number; last_played: number };
 type RecordRow = { key: string; player: string; value: number; run: string };
 type KeyRow = {
@@ -307,25 +307,34 @@ export class PlatformStore {
   findSavedRun(player: PlayerId, game: GameId, key: string): SavedRun | null {
     const row = this.sql
       .exec<SavedRunRow>(
-        'SELECT duration_ms, replay FROM saved_runs WHERE player = ? AND game = ? AND key = ?',
+        'SELECT duration_ms, replay, memo FROM saved_runs WHERE player = ? AND game = ? AND key = ?',
         player,
         game,
         key,
       )
       .toArray()[0];
-    return row ? { durationMs: row.duration_ms, replay: row.replay } : null;
+    return row ? { durationMs: row.duration_ms, replay: row.replay, memo: row.memo } : null;
   }
 
-  saveRunState(player: PlayerId, game: GameId, key: string, durationMs: number, replay: string, updated: number): void {
+  saveRunState(
+    player: PlayerId,
+    game: GameId,
+    key: string,
+    durationMs: number,
+    replay: string,
+    memo: string,
+    updated: number,
+  ): void {
     this.sql.exec(
-      `INSERT INTO saved_runs (player, game, key, replay, duration_ms, updated) VALUES (?, ?, ?, ?, ?, ?)
+      `INSERT INTO saved_runs (player, game, key, replay, duration_ms, memo, updated) VALUES (?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT (player, game, key) DO UPDATE SET replay = excluded.replay,
-         duration_ms = excluded.duration_ms, updated = excluded.updated`,
+         duration_ms = excluded.duration_ms, memo = excluded.memo, updated = excluded.updated`,
       player,
       game,
       key,
       replay,
       durationMs,
+      memo,
       updated,
     );
   }

@@ -3,7 +3,7 @@
 // le jeu fournit son plateau, ses règles d'affichage et ses écrans de jeu et de replay.
 
 import type { GameDefinition } from '../../shared/games/game.ts';
-import type { GameState, PlayerId } from '../../shared/platform/protocol.ts';
+import type { GameState, PlayerId, SavedRun } from '../../shared/platform/protocol.ts';
 import type { Lang, Localized } from '../platform/i18n.ts';
 
 /** Données d'un jeu vues par un joueur, avec résolution des noms. */
@@ -56,10 +56,13 @@ export interface LevelProgress {
 export interface PlayContext {
   key: string;
   lang: Lang;
-  /** Replay d'une partie en cours à reprendre ; absent pour une partie neuve. */
-  resume?: string;
-  /** À appeler au montage puis après chaque action. `state` est diffusé aux autres joueurs connectés. */
-  progress(update: { state: string; value: number; replay: string }): void;
+  /** Partie en cours à reprendre ; absente pour une partie neuve. */
+  resume?: SavedRun;
+  /**
+   * À appeler au montage puis après chaque action. `state` est diffusé aux autres joueurs connectés ; `memo`
+   * porte les données propres au client que le replay ne décrit pas (croix de repérage de Pandas, par exemple).
+   */
+  progress(update: { state: string; value: number; replay: string; memo?: string }): void;
   /** Fin de partie. La plateforme enregistre la partie et affiche le résultat. */
   finish(result: { status: 'won' | 'lost'; replay: string }): void;
 }

@@ -140,13 +140,14 @@ export function mountPlay(host: HTMLElement, ctx: AppContext, game: ClientGame, 
   let view: GameView | null = null;
   let unmountGame: Unmount | null = null;
   let started = Date.now();
-  let pending: { replay: string; value: number } | null = null;
+  let pending: { replay: string; value: number; memo: string } | null = null;
   /** Course rejointe sur un niveau que sa propre progression n'ouvre pas : fixé au chargement de la partie. */
   let joined = false;
   let saveTimer: ReturnType<typeof setTimeout> | null = null;
   /** Écritures de la partie en cours, sérialisées pour qu'un enregistrement ne double jamais la partie finie. */
   let saveQueue: Promise<unknown> = Promise.resolve();
   let lastSavedReplay = '';
+  let lastSavedMemo = '';
 
   const format = game.formatValue;
   const bestPossible = game.definition.bestPossible(key);
@@ -418,14 +419,15 @@ export function mountPlay(host: HTMLElement, ctx: AppContext, game: ClientGame, 
       clearTimeout(saveTimer);
       saveTimer = null;
     }
-    if (!pending || joined || pending.replay === lastSavedReplay) return;
-    const { replay } = pending;
+    if (!pending || joined || (pending.replay === lastSavedReplay && pending.memo === lastSavedMemo)) return;
+    const { replay, memo } = pending;
     lastSavedReplay = replay;
+    lastSavedMemo = memo;
     const durationMs = Date.now() - started;
     saveQueue = saveQueue
       .then(async () => {
-        if (replay === '') await api.clearSavedRun(gameId, key);
-        else await api.saveRun(gameId, key, { durationMs, replay });
+        if (replay === '' && memo === '') await api.clearSavedRun(gameId, key);
+        else await api.saveRun(gameId, key, { durationMs, replay, memo });
       })
       .catch(() => undefined);
   };
@@ -447,12 +449,13 @@ export function mountPlay(host: HTMLElement, ctx: AppContext, game: ClientGame, 
     started = saved ? Date.now() - saved.durationMs : Date.now();
     pending = null;
     lastSavedReplay = saved?.replay ?? '';
+    lastSavedMemo = saved?.memo ?? '';
     unmountGame = game.mountPlay(boardHost, {
       key,
       lang: ctx.lang,
-      ...(saved ? { resume: saved.replay } : {}),
-      progress: ({ state, value, replay }) => {
-        pending = { replay, value };
+      ...(saved ? { resume: saved } : {}),
+      progress: ({ state, value, replay, memo }) => {
+        pending = { replay, value, memo: memo ?? '' };
         ctx.live.setActivity({ type: 'activity', game: gameId, key, state, value });
         scheduleSave();
       },
@@ -606,7 +609,7 @@ export function mountPlay(host: HTMLElement, ctx: AppContext, game: ClientGame, 
           boardHost,
         );
         renderLive();
-        start(saved && saved.replay !== '' && !joined ? saved : null);
+        start(saved && (saved.replay !== '' || saved.memo !== '') && !joined ? saved : null);
         const startedAt = Date.now();
         void api
           .raceVoices(gameId, key)
