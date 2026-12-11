@@ -73,6 +73,7 @@ describe('récompenses', () => {
     const first = await submit(me.token, campaignKey(1), 'won', WIN_1);
     expect(first.body.reward).toEqual({ coins: 10, diamonds: 1, reasons: ['perfect'] });
     expect(first.body.balances).toEqual({ coins: 10, diamonds: 1 });
+    expect(first.body.celebration).toMatchObject({ game: 'fioles', key: campaignKey(1), reason: 'perfect' });
   });
 
   it('redonne seulement le diamant du score parfait à une victoire déjà acquise', async () => {
@@ -131,10 +132,12 @@ describe('célébrations', () => {
     const live = await connect(observer.token);
     const me = await newPlayer();
     await submit(me.token, campaignKey(1), 'won', WIN_1);
-    await submit(me.token, campaignKey(2), 'won', WIN_2);
+    const second = await submit(me.token, campaignKey(2), 'won', WIN_2);
     await live.celebrateUntil((n) => n.player === me.player.id);
     await delay(100);
     expect(live.celebrations.filter((n) => n.player === me.player.id)).toHaveLength(1);
+    // La diffusion est retenue, mais le gagnant reçoit quand même sa célébration dans la réponse.
+    expect(second.body.celebration).not.toBeNull();
   });
 
   it('ne diffuse rien pour une défaite', async () => {

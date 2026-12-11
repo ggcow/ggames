@@ -1,5 +1,6 @@
 import type {
   Account,
+  CelebrationNotice,
   GameId,
   GameState,
   PlayerId,
@@ -26,6 +27,7 @@ export interface AppContext {
   readonly lang: Lang;
   readonly t: PlatformStrings;
   readonly me: Account;
+  celebrate?(notice: CelebrationNotice): void;
   navigate(route: Route): void;
   setLang(lang: Lang): void;
   setMe(me: Account): void;

@@ -10,6 +10,7 @@ import { isAvatar, pickAvatar } from '../../shared/platform/avatars.ts';
 import { CELEBRATE_COOLDOWN_MS, COINS_FIRST_WIN, DIAMOND_PERFECT } from '../../shared/platform/economy.ts';
 import {
   type Account,
+  type CelebrationNotice,
   type ChatMessage,
   type ClientMessage,
   cleanName,
@@ -453,19 +454,20 @@ export class World extends DurableObject<Env> {
       this.store.addRewards(me.id, reward.coins, reward.diamonds);
     }
     const reason = reward.reasons[0];
-    if (reward.diamonds > 0 && reason && this.celebrateThrottle.allow(me.id, now)) {
-      this.broadcast({
-        type: 'celebrate',
-        celebration: {
-          player: me.id,
-          name: me.name,
-          game: game.id,
-          key,
-          reason,
-          animation: DEFAULT_VICTORY_ANIMATION,
-          at: now,
-        },
-      });
+    const celebration: CelebrationNotice | null =
+      reward.diamonds > 0 && reason
+        ? {
+            player: me.id,
+            name: me.name,
+            game: game.id,
+            key,
+            reason,
+            animation: DEFAULT_VICTORY_ANIMATION,
+            at: now,
+          }
+        : null;
+    if (celebration && this.celebrateThrottle.allow(me.id, now)) {
+      this.broadcast({ type: 'celebrate', celebration });
     }
     this.broadcast({ type: 'changed', game: game.id });
     const { replay: _replay, ...summary } = run;
@@ -474,6 +476,7 @@ export class World extends DurableObject<Env> {
       records: this.store.records(game.id, game.scoreOrder, key)[key] ?? [],
       reward,
       balances: this.store.balances(me.id),
+      celebration,
     });
   }
 

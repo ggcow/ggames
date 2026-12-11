@@ -168,6 +168,8 @@ export interface SubmitRunResponse {
   records: RecordEntry[];
   reward: Reward;
   balances: { coins: number; diamonds: number };
+  /** Célébration du joueur, même quand la diffusion aux autres est retenue par le cooldown. */
+  celebration: CelebrationNotice | null;
 }
 /**
  * Partie en cours conservée pour être reprise : le replay, le temps déjà passé dessus et les données propres au

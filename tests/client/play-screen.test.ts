@@ -21,6 +21,15 @@ const won: SubmitRunResponse = {
   records: [{ player: me.id, value: 5, run: 'r1' }],
   reward: { coins: 10, diamonds: 3, reasons: ['perfect', 'record', 'firstWin'] },
   balances: { coins: 10, diamonds: 3 },
+  celebration: {
+    player: me.id,
+    name: me.name,
+    game: 'pandas',
+    key: 'c:1',
+    reason: 'perfect',
+    animation: 'base',
+    at: 1,
+  },
 };
 
 /** Présence figée : les joueurs en direct que voit l'écran, sans connexion. */
@@ -110,10 +119,14 @@ describe('fin de partie', () => {
   it('propose de rejouer le niveau gagné, qui repart d’une grille vide', async () => {
     const navigate = vi.fn();
     const host = document.createElement('div');
-    mountPlay(host, context(navigate), pandasClient, 'c:1');
+    const ctx = context(navigate);
+    const celebrate = vi.fn();
+    ctx.celebrate = celebrate;
+    mountPlay(host, ctx, pandasClient, 'c:1');
     await settle();
     attemptAll(host, pandasSolution(pandasLevel(1)));
     await settle();
+    expect(celebrate).toHaveBeenCalledWith(won.celebration);
     expect(document.querySelector('.modal h2')?.textContent).toBe(PLATFORM_STRINGS.fr.won);
     expect(document.querySelector('.modal-box')?.textContent).toContain(PLATFORM_STRINGS.fr.rewardCoins(10));
     expect(document.querySelector('.modal-box')?.textContent).toContain(PLATFORM_STRINGS.fr.rewardDiamonds(3));

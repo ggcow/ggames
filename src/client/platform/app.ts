@@ -64,6 +64,8 @@ export class App {
   private session: SessionResponse | null;
   private screen: ScreenHandle | null = null;
   private route: Route = { name: 'hub' };
+  /** Célébrations déjà affichées : la réponse de la partie et la diffusion temps réel portent la même. */
+  private readonly celebrated = new Set<string>();
 
   constructor(deps: AppDependencies) {
     this.root = deps.root;
@@ -146,6 +148,7 @@ export class App {
       lang: this.lang,
       t: PLATFORM_STRINGS[this.lang],
       me,
+      celebrate: (notice) => this.showCelebration(notice),
       navigate: (route) => this.navigate(route),
       setLang: (lang) => this.setLang(lang),
       setMe: (player) => {
@@ -265,6 +268,13 @@ export class App {
 
   /** Célébration globale : un gain de diamants se voit où que soit le joueur (menu, salon, autre jeu). */
   private showCelebration(notice: CelebrationNotice): void {
+    const id = `${notice.player}|${notice.game}|${notice.key}|${notice.at}`;
+    if (this.celebrated.has(id)) return;
+    this.celebrated.add(id);
+    if (this.celebrated.size > 50) {
+      const oldest = this.celebrated.values().next().value;
+      if (oldest !== undefined) this.celebrated.delete(oldest);
+    }
     const t = PLATFORM_STRINGS[this.lang];
     const game = findClientGame(notice.game);
     const gameName = game ? game.name[this.lang] : notice.game;

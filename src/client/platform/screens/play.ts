@@ -469,10 +469,11 @@ export function mountPlay(host: HTMLElement, ctx: AppContext, game: ClientGame, 
         const durationMs = Date.now() - started;
         saveQueue = saveQueue
           .then(() => api.submitRun(gameId, { key, status, durationMs, replay }))
-          .then(({ run, records, reward, balances }) => {
+          .then(({ run, records, reward, balances, celebration }) => {
             // Le compte de l'accueil est le même objet : ses soldes suivent sans recharger la session.
             ctx.me.coins = balances.coins;
             ctx.me.diamonds = balances.diamonds;
+            if (celebration) ctx.celebrate?.(celebration);
             showResult(status === 'won', run.value, records, reward);
           })
           .catch((error: unknown) => toast(errorMessage(error, t)));
