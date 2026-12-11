@@ -1,5 +1,5 @@
 // Overlay de célébration : une seule animation à la fois, les autres mises en file.
-// Il ne capture les entrées que pendant l'effet, et se ferme au toucher, au clic ou avec Échap.
+// Il bloque les entrées de jeu pendant l'effet et se ferme au toucher, au clic ou avec Échap.
 
 import type { DiamondReason } from '../../../shared/platform/economy.ts';
 import { h } from '../dom.ts';
@@ -17,6 +17,7 @@ export interface CelebrationView {
 }
 
 const MIN_DURATION_MS = 3000;
+const FADE_MS = 260;
 
 const EMOJI: Record<DiamondReason, string> = {
   perfect: '💎',
@@ -31,7 +32,8 @@ const FALLBACK_TIERS: Record<EffectTier, readonly EffectTier[]> = {
 };
 
 const queue: CelebrationView[] = [];
-let active: (() => void) | null = null;
+let active: { finish: (immediate?: boolean) => void } | null = null;
+let removal = 0;
 
 /** Met une célébration en file ; l'overlay en montre une seule à la fois. */
 export function enqueueCelebration(view: CelebrationView): void {
@@ -42,7 +44,9 @@ export function enqueueCelebration(view: CelebrationView): void {
 /** Arrête tout ; réservé aux tests et au démontage de l'application. */
 export function clearCelebrations(): void {
   queue.length = 0;
-  active?.();
+  window.clearTimeout(removal);
+  removal = 0;
+  active?.finish(true);
 }
 
 function next(): void {
@@ -70,26 +74,47 @@ function next(): void {
   const mounted = mountWithFallback(host, view);
   let timer = 0;
 
-  const finish = (): void => {
-    if (active !== finish) return;
-    window.clearTimeout(timer);
-    host.removeEventListener('click', finish);
-    host.removeEventListener('touchend', finish);
-    window.removeEventListener('keydown', onKey);
-    mounted.dispose();
-    host.remove();
+  const finish = (immediate = false): void => {
+    if (!active || active.finish !== finish) return;
     active = null;
-    window.setTimeout(next, 150);
+    window.clearTimeout(timer);
+    host.removeEventListener('click', onClose);
+    host.removeEventListener('touchend', onClose);
+    window.removeEventListener('keydown', onKey, true);
+    window.removeEventListener('keyup', onKeyUp, true);
+    mounted.dispose();
+    if (immediate) {
+      host.remove();
+      next();
+      return;
+    }
+    host.classList.remove('on');
+    host.classList.add('off');
+    removal = window.setTimeout(() => {
+      removal = 0;
+      host.remove();
+      next();
+    }, FADE_MS);
+  };
+  const onClose = (): void => finish();
+  const consume = (event: KeyboardEvent): void => {
+    event.preventDefault();
+    event.stopPropagation();
   };
   const onKey = (event: KeyboardEvent): void => {
+    consume(event);
     if (event.key === 'Escape') finish();
   };
+  const onKeyUp = (event: KeyboardEvent): void => {
+    consume(event);
+  };
 
-  host.addEventListener('click', finish);
-  host.addEventListener('touchend', finish);
-  window.addEventListener('keydown', onKey);
+  host.addEventListener('click', onClose);
+  host.addEventListener('touchend', onClose);
+  window.addEventListener('keydown', onKey, true);
+  window.addEventListener('keyup', onKeyUp, true);
   timer = window.setTimeout(finish, Math.max(MIN_DURATION_MS, mounted.durationMs));
-  active = finish;
+  active = { finish };
 }
 
 function mountWithFallback(host: HTMLElement, view: CelebrationView): MountedVictoryEffect {

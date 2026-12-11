@@ -67,15 +67,30 @@ describe('célébration', () => {
     expect(document.querySelector('.celebration-message')?.textContent).toBe('première');
 
     vi.advanceTimersByTime(3000);
-    expect(document.querySelectorAll('.celebration')).toHaveLength(0);
-    vi.advanceTimersByTime(200);
+    expect(document.querySelector('.celebration')?.classList.contains('off')).toBe(true);
+    vi.advanceTimersByTime(300);
     expect(document.querySelector('.celebration-message')?.textContent).toBe('seconde');
   });
 
-  it('se ferme au toucher sans attendre la fin', () => {
+  it('se ferme au toucher avec un fondu', () => {
     enqueueCelebration(view('toucher'));
     const overlay = document.querySelector('.celebration');
     overlay?.dispatchEvent(new Event('click'));
+    expect(overlay?.classList.contains('off')).toBe(true);
+    vi.advanceTimersByTime(300);
     expect(document.querySelectorAll('.celebration')).toHaveLength(0);
+  });
+
+  it('bloque les touches de jeu pendant l’animation, sauf Échap', () => {
+    const gameKey = vi.fn();
+    document.addEventListener('keydown', gameKey);
+    enqueueCelebration(view('clavier'));
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+    expect(gameKey).not.toHaveBeenCalled();
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(gameKey).not.toHaveBeenCalled();
+    document.removeEventListener('keydown', gameKey);
   });
 });
