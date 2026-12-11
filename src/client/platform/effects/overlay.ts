@@ -18,6 +18,7 @@ export interface CelebrationView {
 
 const MIN_DURATION_MS = 3000;
 const FADE_MS = 260;
+const MAX_QUEUE = 5;
 
 const EMOJI: Record<DiamondReason, string> = {
   perfect: '💎',
@@ -31,21 +32,28 @@ const FALLBACK_TIERS: Record<EffectTier, readonly EffectTier[]> = {
   shader: ['shader', 'canvas', 'dom'],
 };
 
-const MAX_QUEUE = 5;
-
-const queue: CelebrationView[] = [];
+const queue: { view: CelebrationView; resolve: () => void }[] = [];
 let active: { finish: (immediate?: boolean) => void } | null = null;
 let removal = 0;
 
-/** Met une célébration en file ; l'overlay en montre une seule à la fois, avec une file bornée. */
-export function enqueueCelebration(view: CelebrationView): void {
-  if (queue.length < MAX_QUEUE) queue.push(view);
-  if (!active) next();
+/**
+ * Met une célébration en file ; l'overlay en montre une seule à la fois, avec une file bornée.
+ * La promesse se résout quand l'animation est terminée, pour enchaîner la suite de l'écran.
+ */
+export function enqueueCelebration(view: CelebrationView): Promise<void> {
+  return new Promise((resolve) => {
+    if (queue.length >= MAX_QUEUE) {
+      resolve();
+      return;
+    }
+    queue.push({ view, resolve });
+    if (!active) next();
+  });
 }
 
 /** Arrête tout ; réservé aux tests et au démontage de l'application. */
 export function clearCelebrations(): void {
-  queue.length = 0;
+  for (const item of queue.splice(0)) item.resolve();
   window.clearTimeout(removal);
   removal = 0;
   active?.finish(true);
@@ -53,8 +61,9 @@ export function clearCelebrations(): void {
 
 function next(): void {
   active = null;
-  const view = queue.shift();
-  if (!view) return;
+  const item = queue.shift();
+  if (!item) return;
+  const { view, resolve } = item;
 
   const host = h(
     'div',
@@ -87,6 +96,7 @@ function next(): void {
     mounted.dispose();
     if (immediate) {
       host.remove();
+      resolve();
       next();
       return;
     }
@@ -95,6 +105,7 @@ function next(): void {
     removal = window.setTimeout(() => {
       removal = 0;
       host.remove();
+      resolve();
       next();
     }, FADE_MS);
   };

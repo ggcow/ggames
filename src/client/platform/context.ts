@@ -27,7 +27,7 @@ export interface AppContext {
   readonly lang: Lang;
   readonly t: PlatformStrings;
   readonly me: Account;
-  celebrate?(notice: CelebrationNotice): void;
+  celebrate?(notice: CelebrationNotice): Promise<void>;
   navigate(route: Route): void;
   setLang(lang: Lang): void;
   setMe(me: Account): void;

@@ -64,8 +64,8 @@ export class App {
   private session: SessionResponse | null;
   private screen: ScreenHandle | null = null;
   private route: Route = { name: 'hub' };
-  /** Célébrations déjà affichées : la réponse de la partie et la diffusion temps réel portent la même. */
-  private readonly celebrated = new Set<string>();
+  /** Célébrations déjà lancées : la réponse de la partie et la diffusion temps réel portent la même. */
+  private readonly celebrated = new Map<string, Promise<void>>();
 
   constructor(deps: AppDependencies) {
     this.root = deps.root;
@@ -254,7 +254,7 @@ export class App {
       return;
     }
     if (message.type === 'celebrate') {
-      this.showCelebration(message.celebration);
+      void this.showCelebration(message.celebration);
       return;
     }
     // Un changement de joueurs (inscription, pseudo, animal) passe par l'annuaire avant de redessiner.
@@ -267,29 +267,38 @@ export class App {
   }
 
   /** Célébration globale : un gain de diamants se voit où que soit le joueur (menu, salon, autre jeu). */
-  private showCelebration(notice: CelebrationNotice): void {
+  private showCelebration(notice: CelebrationNotice): Promise<void> {
     const id = `${notice.player}|${notice.game}|${notice.key}|${notice.at}`;
-    if (this.celebrated.has(id)) return;
-    this.celebrated.add(id);
-    if (this.celebrated.size > 50) {
-      const oldest = this.celebrated.values().next().value;
-      if (oldest !== undefined) this.celebrated.delete(oldest);
-    }
+    const known = this.celebrated.get(id);
+    if (known) return known;
     const t = PLATFORM_STRINGS[this.lang];
     const game = findClientGame(notice.game);
     const gameName = game ? game.name[this.lang] : notice.game;
     const levelLabel = game ? game.keyLabel(notice.key, this.lang) : notice.key;
+    const mine = this.session?.player.id === notice.player;
     const message =
       notice.reason === 'perfect'
-        ? t.celebratePerfect(notice.name)
+        ? mine
+          ? t.celebratePerfectSelf
+          : t.celebratePerfect(notice.name)
         : notice.reason === 'record'
-          ? t.celebrateRecord(notice.name)
-          : t.celebrateFirstWin(notice.name);
-    enqueueCelebration({
+          ? mine
+            ? t.celebrateRecordSelf
+            : t.celebrateRecord(notice.name)
+          : mine
+            ? t.celebrateFirstWinSelf
+            : t.celebrateFirstWin(notice.name);
+    const pending = enqueueCelebration({
       message,
       detail: `${gameName} — ${levelLabel}`,
       reason: notice.reason,
       reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     });
+    this.celebrated.set(id, pending);
+    if (this.celebrated.size > 50) {
+      const oldest = this.celebrated.keys().next().value;
+      if (oldest !== undefined) this.celebrated.delete(oldest);
+    }
+    return pending;
   }
 }

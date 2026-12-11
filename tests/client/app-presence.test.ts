@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../src/client/platform/app.ts';
+import { clearCelebrations } from '../../src/client/platform/effects/overlay.ts';
 import { Installer } from '../../src/client/platform/install.ts';
 import { PLATFORM_STRINGS } from '../../src/client/platform/strings.ts';
 import type { Account, Presence } from '../../src/shared/platform/protocol.ts';
@@ -60,6 +61,7 @@ describe('accueil et présence', () => {
     window.location.hash = '#/';
   });
   afterEach(() => {
+    clearCelebrations();
     document.body.replaceChildren();
   });
 
@@ -142,5 +144,41 @@ describe('accueil et présence', () => {
     );
     expect(overlay?.querySelector('.celebration-detail')?.textContent).toContain('Niveau');
     expect(root.querySelector('.brand')).not.toBeNull();
+  });
+
+  it('parle à la première personne pour sa propre victoire', async () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    const app = new App({
+      root,
+      storage: storageWithSession(),
+      fetch: async (input) => {
+        const path = new URL(input, 'https://test.local').pathname;
+        if (path === '/api/games' || path === '/api/players' || path === '/api/chat') return json([]);
+        if (path === '/api/me') return json(me);
+        return json({});
+      },
+      createSocket: () => new FakeSocket() as unknown as WebSocket,
+      socketBase: 'wss://test.local',
+      languages: ['fr'],
+      installer: new Installer({ userAgent: '', standalone: true }),
+    });
+    app.start();
+    await vi.waitFor(() => expect(root.querySelector('.brand')).not.toBeNull());
+    FakeSocket.instances[0]?.open();
+    FakeSocket.instances[0]?.receive({
+      type: 'celebrate',
+      celebration: {
+        player: me.id,
+        name: me.name,
+        game: 'pandas',
+        key: 'c:1',
+        reason: 'perfect',
+        animation: 'base',
+        at: Date.now(),
+      },
+    });
+
+    expect(document.querySelector('.celebration-message')?.textContent).toBe(PLATFORM_STRINGS.fr.celebratePerfectSelf);
   });
 });

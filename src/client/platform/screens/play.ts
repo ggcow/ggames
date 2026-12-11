@@ -473,8 +473,11 @@ export function mountPlay(host: HTMLElement, ctx: AppContext, game: ClientGame, 
             // Le compte de l'accueil est le même objet : ses soldes suivent sans recharger la session.
             ctx.me.coins = balances.coins;
             ctx.me.diamonds = balances.diamonds;
-            if (celebration) ctx.celebrate?.(celebration);
-            showResult(status === 'won', run.value, records, reward);
+            const result = () => showResult(status === 'won', run.value, records, reward);
+            // La célébration passe d'abord ; le bilan avec niveau suivant, rejouer et quitter vient ensuite.
+            const pending = celebration ? ctx.celebrate?.(celebration) : undefined;
+            if (pending) void pending.then(result);
+            else result();
           })
           .catch((error: unknown) => toast(errorMessage(error, t)));
       },

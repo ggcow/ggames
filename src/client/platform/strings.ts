@@ -128,6 +128,9 @@ export const PLATFORM_STRINGS = defineStrings({
     celebratePerfect: (name: string) => `« ${name} » a fait un score parfait !`,
     celebrateRecord: (name: string) => `« ${name} » a battu un record !`,
     celebrateFirstWin: (name: string) => `« ${name} » a gagné pour la première fois !`,
+    celebratePerfectSelf: 'Vous avez fait un score parfait !',
+    celebrateRecordSelf: 'Vous avez battu un record !',
+    celebrateFirstWinSelf: 'Vous avez gagné pour la première fois !',
     passwordHint: '4 caractères minimum',
   },
   zh: {
@@ -251,6 +254,9 @@ export const PLATFORM_STRINGS = defineStrings({
     celebratePerfect: (name: string) => `« ${name} » 取得了完美成绩！`,
     celebrateRecord: (name: string) => `« ${name} » 打破了纪录！`,
     celebrateFirstWin: (name: string) => `« ${name} » 首次通关！`,
+    celebratePerfectSelf: '您取得了完美成绩！',
+    celebrateRecordSelf: '您打破了纪录！',
+    celebrateFirstWinSelf: '您首次通关！',
     passwordHint: '至少 4 个字符',
   },
 });

@@ -120,13 +120,23 @@ describe('fin de partie', () => {
     const navigate = vi.fn();
     const host = document.createElement('div');
     const ctx = context(navigate);
-    const celebrate = vi.fn();
+    let release = (): void => undefined;
+    const celebrate = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        }),
+    );
     ctx.celebrate = celebrate;
     mountPlay(host, ctx, pandasClient, 'c:1');
     await settle();
     attemptAll(host, pandasSolution(pandasLevel(1)));
     await settle();
     expect(celebrate).toHaveBeenCalledWith(won.celebration);
+    // Le bilan attend la fin de la célébration.
+    expect(document.querySelector('.modal h2')).toBeNull();
+    release();
+    await settle();
     expect(document.querySelector('.modal h2')?.textContent).toBe(PLATFORM_STRINGS.fr.won);
     expect(document.querySelector('.modal-box')?.textContent).toContain(PLATFORM_STRINGS.fr.rewardCoins(10));
     expect(document.querySelector('.modal-box')?.textContent).toContain(PLATFORM_STRINGS.fr.rewardDiamonds(3));

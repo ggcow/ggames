@@ -61,8 +61,8 @@ describe('effet DOM', () => {
 
 describe('célébration', () => {
   it('ne montre qu’une célébration à la fois et enchaîne la file', () => {
-    enqueueCelebration(view('première'));
-    enqueueCelebration(view('seconde'));
+    void enqueueCelebration(view('première'));
+    void enqueueCelebration(view('seconde'));
     expect(document.querySelectorAll('.celebration')).toHaveLength(1);
     expect(document.querySelector('.celebration-message')?.textContent).toBe('première');
 
@@ -73,7 +73,7 @@ describe('célébration', () => {
   });
 
   it('se ferme au toucher avec un fondu', () => {
-    enqueueCelebration(view('toucher'));
+    void enqueueCelebration(view('toucher'));
     const overlay = document.querySelector('.celebration');
     overlay?.dispatchEvent(new Event('click'));
     expect(overlay?.classList.contains('off')).toBe(true);
@@ -84,7 +84,7 @@ describe('célébration', () => {
   it('bloque les touches de jeu pendant l’animation, sauf Échap', () => {
     const gameKey = vi.fn();
     document.addEventListener('keydown', gameKey);
-    enqueueCelebration(view('clavier'));
+    void enqueueCelebration(view('clavier'));
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
     expect(gameKey).not.toHaveBeenCalled();
