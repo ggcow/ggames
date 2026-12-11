@@ -5,22 +5,20 @@ Il décrit l'état actuel du projet et les règles à respecter. `CLAUDE.md` l'i
 
 ## Avant de toucher au code
 
-1. Lire [`TACHES.md`](TACHES.md) : il donne l'état des branches, des PR et du staging.
+1. Lire [`todo.md`](todo.md) : fiche locale, ignorée par git, qui décrit les branches et le staging.
 2. Créer une branche par sujet (`feat/…`, `fix/…`) depuis `main`, sauf si la tâche a déjà sa branche.
-3. Ouvrir tout de suite une **PR draft** vers `main`. Le titre dit ce que la branche doit livrer.
-4. Remplir la PR avec `.github/pull_request_template.md` : objectif, état, plan, tests, staging, décisions.
-5. Ajouter ou mettre à jour la ligne de la tâche dans `TACHES.md`, dans la même branche.
-6. Coder et tester avec `npm run check` avant chaque commit.
-7. Pousser la branche : elle part sur le staging. Regarder le résultat là-bas.
-8. Fusionner dans `main` seulement quand c'est prêt : `main` crée alors la release et déploie la production.
+3. Décrire la tâche dans `todo.md` : objectif, état, plan, tests, staging, décisions.
+4. Coder et tester avec `npm run check` avant chaque commit.
+5. Pousser la branche : elle part sur le staging. Regarder le résultat là-bas.
+6. Fusionner dans `main` seulement quand c'est prêt : `main` crée alors la release et déploie la production.
 
 Règles de suivi :
 
-- **Pas d'issue pour une tâche interne.** Les issues servent aux retours extérieurs ; le travail du développeur
-  vit dans la PR draft et `TACHES.md`.
-- Une tâche en pause reste sur sa branche et garde sa PR draft ouverte. Pour la retirer de `main`, on utilise un
-  commit de revert.
-- Une branche fusionnée est supprimée.
+- **Pas d'issue ni de PR pour une tâche interne.** Les issues servent aux retours extérieurs ; le travail du
+  développeur vit dans `todo.md`, un fichier local ignoré par git.
+- Une tâche en pause reste sur sa branche et garde sa fiche dans `todo.md`. Pour la retirer de `main`, on utilise
+  un commit de revert.
+- Une branche fusionnée est supprimée et sa fiche passe dans `Fait`.
 - Le staging est partagé : la dernière branche poussée est celle qui s'affiche.
 
 ## Directives du propriétaire
@@ -324,10 +322,10 @@ Aucune modification de la plateforme ne doit être nécessaire. Si elle l'est, c
   manuellement via `deploy.yml`.
 - Un travail commencé mais mis en pause reste sur sa branche (`feat/…`). Pour le retirer de `main`, on utilise un
   commit de revert ; on ne réécrit pas l'historique publié.
-- **Suivi des tâches** : pas d'issue pour le travail interne. Une branche = une PR draft, créée tôt, dont le titre
-  dit ce qu'elle livre et dont la description suit le modèle `.github/pull_request_template.md`. `TACHES.md` tient
-  la vue d'ensemble : une ligne par tâche active, avec branche, PR, état et staging. Une branche fusionnée est
-  supprimée.
+- **Suivi des tâches** : pas d'issue ni de PR pour le travail interne. Une branche = une fiche dans `todo.md`,
+  fichier local ignoré par git : objectif, état, plan, tests, staging et décisions. La fiche est créée avec la
+  branche et tenue à jour à chaque changement d'état. Une branche fusionnée est supprimée et sa fiche passe dans
+  `Fait`.
 - Jamais de `--no-verify`, de réécriture d'historique publié ni de force push sur `main`.
 
 ## graphify
