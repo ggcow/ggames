@@ -1,7 +1,8 @@
 // Construit dist/ : copie les fichiers statiques de site/ et compile le client TypeScript.
 // Utilisé par `npm run build` et automatiquement par `wrangler dev` (voir wrangler.jsonc).
 
-import { cpSync, mkdirSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { build } from 'esbuild';
 
 const OUT = 'dist';
@@ -21,3 +22,17 @@ await build({
   sourcemap: true,
   logLevel: 'warning',
 });
+
+// Chaque livraison change l'URL des fichiers compilés : un client qui a gardé l'ancien HTML ou l'ancien
+// app.js ne peut pas continuer sur une version périmée.
+const version = (file: string): string =>
+  createHash('sha256')
+    .update(readFileSync(`${OUT}/${file}`))
+    .digest('hex')
+    .slice(0, 10);
+const js = version('app.js');
+const css = version('style.css');
+const index = readFileSync(`${OUT}/index.html`, 'utf8')
+  .replace('/app.js', `/app.js?v=${js}`)
+  .replace('/style.css', `/style.css?v=${css}`);
+writeFileSync(`${OUT}/index.html`, index);
