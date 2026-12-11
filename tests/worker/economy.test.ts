@@ -76,12 +76,23 @@ describe('récompenses', () => {
     expect(first.body.celebration).toMatchObject({ game: 'fioles', key: campaignKey(1), reason: 'perfect' });
   });
 
-  it('redonne seulement le diamant du score parfait à une victoire déjà acquise', async () => {
+  it('ne redonne pas le diamant d’un score parfait déjà obtenu sur le niveau', async () => {
     const me = await newPlayer();
     await submit(me.token, campaignKey(1), 'won', WIN_1);
     const again = await submit(me.token, campaignKey(1), 'won', WIN_1);
-    expect(again.body.reward).toEqual({ coins: 0, diamonds: 1, reasons: ['perfect'] });
-    expect(again.body.balances).toEqual({ coins: 10, diamonds: 2 });
+    expect(again.body.reward).toEqual({ coins: 0, diamonds: 0, reasons: [] });
+    expect(again.body.balances).toEqual({ coins: 10, diamonds: 1 });
+  });
+
+  it('donne le diamant au premier score parfait d’un niveau déjà gagné sans score parfait', async () => {
+    const me = await newPlayer();
+    const first = await submit(me.token, campaignKey(1), 'won', LONG_1);
+    expect(first.body.reward).toEqual({ coins: 10, diamonds: 0, reasons: [] });
+    const perfect = await submit(me.token, campaignKey(1), 'won', WIN_1);
+    expect(perfect.body.reward).toEqual({ coins: 0, diamonds: 1, reasons: ['perfect'] });
+    const again = await submit(me.token, campaignKey(1), 'won', WIN_1);
+    expect(again.body.reward).toEqual({ coins: 0, diamonds: 0, reasons: [] });
+    expect(again.body.balances).toEqual({ coins: 10, diamonds: 1 });
   });
 
   it('ne redonne rien à une victoire déjà acquise sans score parfait', async () => {

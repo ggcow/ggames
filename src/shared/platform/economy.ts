@@ -3,7 +3,7 @@
 
 /** Pièces gagnées à la première victoire sur un niveau. */
 export const COINS_FIRST_WIN = 10;
-/** Diamants gagnés pour un score parfait (score maximal possible du niveau). */
+/** Diamants gagnés la première fois qu'un niveau est réussi avec son score parfait. */
 export const DIAMOND_PERFECT = 1;
 /** Délai minimal entre deux célébrations diffusées au même joueur : évite les doublons d'un même gain. */
 export const CELEBRATE_COOLDOWN_MS = 3_000;

@@ -483,7 +483,8 @@ export class World extends DurableObject<Env> {
   /** Récompense d'une partie gagnée, calculée avant son enregistrement ; nulle pour une défaite. */
   private reward(game: GameDefinition, player: PlayerId, key: string, run: Run): Reward {
     if (run.status !== 'won') return { coins: 0, diamonds: 0, reasons: [] };
-    const perfect = game.bestPossible(key) === run.value;
+    const perfect =
+      game.bestPossible(key) === run.value && !this.store.hasWonWithValue(game.id, player, key, run.value);
     const firstWin = !this.store.hasWon(game.id, player, key);
     return {
       coins: firstWin ? COINS_FIRST_WIN : 0,

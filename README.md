@@ -34,6 +34,9 @@ aussi l'ajouter à l'écran d'accueil pour jouer en plein écran.
   donne par niveau le nombre d'essais, le temps de la première victoire et le nombre d'essais qu'il a fallu,
   le 💎 et la médaille du podium (or, argent, bronze).
 - Fioles : chaque niveau a un meilleur score possible, calculé une fois pour toutes. L'atteindre vaut un 💎.
+- Gagne des pièces et des diamants : 10 pièces à la première victoire d'un niveau, 1 diamant la première fois
+  qu'un niveau est réussi avec son score parfait. Rejouer un niveau déjà récompensé ne redonne rien ; ton solde
+  s'affiche à côté de ton pseudo.
 - La fiche d'un ami ne liste que les niveaux que vous avez tous les deux réussis, et son replay ne s'ouvre que si
   tu as fait aussi bien ou mieux que lui : un replay ne révèle jamais une solution meilleure que la tienne.
 - Un replay montre le chemin final de la partie, sans les coups annulés.

@@ -239,6 +239,21 @@ export class PlatformStore {
     );
   }
 
+  /** Vrai si le joueur a déjà gagné cette clé avec exactement ce score. */
+  hasWonWithValue(game: GameId, player: PlayerId, key: string, value: number): boolean {
+    return (
+      this.sql
+        .exec(
+          "SELECT 1 FROM runs WHERE game = ? AND player = ? AND key = ? AND status = 'won' AND value = ? LIMIT 1",
+          game,
+          player,
+          key,
+          value,
+        )
+        .toArray().length > 0
+    );
+  }
+
   findPlayer(id: string): PlayerInfo | null {
     const row = this.sql.exec<PlayerRow>(`SELECT ${PLAYER_COLUMNS} FROM players WHERE id = ?`, id).toArray()[0];
     return row ? toPlayer(row) : null;

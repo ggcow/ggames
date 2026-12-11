@@ -67,6 +67,8 @@ describe('store — soldes et victoires', () => {
       });
       expect(store.hasWon('fioles', player.id, 'c:1')).toBe(true);
       expect(store.hasWon('fioles', player.id, 'c:2')).toBe(false);
+      expect(store.hasWonWithValue('fioles', player.id, 'c:1', 3)).toBe(true);
+      expect(store.hasWonWithValue('fioles', player.id, 'c:1', 2)).toBe(false);
     });
   });
 });

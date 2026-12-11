@@ -62,6 +62,9 @@ porte les deux (`Jouons ensemble · 一起玩`), et 一起玩 seul sous l'icône
   record l'annonce : record du niveau, ou record partagé avec les ex æquo nommés (`recordStanding()`).
 - Score parfait : quand le meilleur score possible d'un niveau est prouvé (`bestPossible()`), l'atteindre est
   marqué d'un 💎 (case du niveau, classements, record, fin de partie).
+- Monnaies : la première victoire sur un niveau donne 10 pièces ; la première réussite de ce niveau avec son
+  score parfait donne 1 diamant. Rejouer un niveau déjà récompensé ne redonne rien. Les soldes ne sont visibles
+  que de leur propriétaire, à côté de son pseudo sur l'accueil.
 - La case d'un niveau montre son numéro, sans score. Réussie avec le score parfait : un 💎 seul. Réussie sans
   lui : les avatars des détenteurs du record (ex æquo compris), marqués d'un petit 💎 si ce record est
   parfait. La fiche d'un joueur donne par niveau le nombre d'essais, le temps de la première victoire et le
