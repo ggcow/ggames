@@ -31,13 +31,15 @@ const FALLBACK_TIERS: Record<EffectTier, readonly EffectTier[]> = {
   shader: ['shader', 'canvas', 'dom'],
 };
 
+const MAX_QUEUE = 5;
+
 const queue: CelebrationView[] = [];
 let active: { finish: (immediate?: boolean) => void } | null = null;
 let removal = 0;
 
-/** Met une célébration en file ; l'overlay en montre une seule à la fois. */
+/** Met une célébration en file ; l'overlay en montre une seule à la fois, avec une file bornée. */
 export function enqueueCelebration(view: CelebrationView): void {
-  queue.push(view);
+  if (queue.length < MAX_QUEUE) queue.push(view);
   if (!active) next();
 }
 

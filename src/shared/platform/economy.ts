@@ -5,8 +5,8 @@
 export const COINS_FIRST_WIN = 10;
 /** Diamants gagnés pour un score parfait (score maximal possible du niveau). */
 export const DIAMOND_PERFECT = 1;
-/** Délai minimal entre deux célébrations diffusées au même joueur. */
-export const CELEBRATE_COOLDOWN_MS = 60_000;
+/** Délai minimal entre deux célébrations diffusées au même joueur : évite les doublons d'un même gain. */
+export const CELEBRATE_COOLDOWN_MS = 3_000;
 
 /** Raison d'un gain de diamants. */
 export type DiamondReason = 'perfect' | 'record' | 'firstWin';
