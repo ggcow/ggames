@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.50](https://github.com/ggcow/ggames/compare/v0.5.49...v0.5.50) (2026-12-11)
+
+### Corrections
+
+* **platform:** ne donner le diamant parfait qu'une fois par niveau ([765beb1](https://github.com/ggcow/ggames/commit/765beb110c06bc5cfdcc702f96f2b390277df878))
+
 ## [0.5.49](https://github.com/ggcow/ggames/compare/v0.5.48...v0.5.49) (2026-12-11)
 
 ### Fonctionnalités
