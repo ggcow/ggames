@@ -5,12 +5,9 @@
 import { DurableObject } from 'cloudflare:workers';
 import { type GameDefinition, isAtLeastAsGood } from '../../shared/games/game.ts';
 import { findGame, GAMES } from '../../shared/games/registry.ts';
+import { DEFAULT_VICTORY_ANIMATION } from '../../shared/platform/animations.ts';
 import { isAvatar, pickAvatar } from '../../shared/platform/avatars.ts';
-import {
-  CELEBRATE_COOLDOWN_MS,
-  COINS_FIRST_WIN,
-  DIAMOND_PERFECT,
-} from '../../shared/platform/economy.ts';
+import { CELEBRATE_COOLDOWN_MS, COINS_FIRST_WIN, DIAMOND_PERFECT } from '../../shared/platform/economy.ts';
 import {
   type Account,
   type ChatMessage,
@@ -459,7 +456,15 @@ export class World extends DurableObject<Env> {
     if (reward.diamonds > 0 && reason && this.celebrateThrottle.allow(me.id, now)) {
       this.broadcast({
         type: 'celebrate',
-        celebration: { player: me.id, name: me.name, game: game.id, key, reason, at: now },
+        celebration: {
+          player: me.id,
+          name: me.name,
+          game: game.id,
+          key,
+          reason,
+          animation: DEFAULT_VICTORY_ANIMATION,
+          at: now,
+        },
       });
     }
     this.broadcast({ type: 'changed', game: game.id });

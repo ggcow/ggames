@@ -123,14 +123,24 @@ describe('accueil et présence', () => {
     if (!socket) throw new Error('pas de connexion');
     socket.open();
 
-    // D'autres toasts (chargements simulés) peuvent précéder : seul celui de la célébration compte.
-    for (const toast of document.querySelectorAll('.toast')) toast.remove();
     socket.receive({
       type: 'celebrate',
-      celebration: { player: 'friend1', name: 'Ami', game: 'pandas', key: 'c:1', reason: 'record', at: Date.now() },
+      celebration: {
+        player: 'friend1',
+        name: 'Ami',
+        game: 'pandas',
+        key: 'c:1',
+        reason: 'record',
+        animation: 'base',
+        at: Date.now(),
+      },
     });
 
-    expect(document.querySelector('.toast')?.textContent).toBe(PLATFORM_STRINGS.fr.celebrateRecord('Ami'));
+    const overlay = document.querySelector('.celebration');
+    expect(overlay?.querySelector('.celebration-message')?.textContent).toBe(
+      PLATFORM_STRINGS.fr.celebrateRecord('Ami'),
+    );
+    expect(overlay?.querySelector('.celebration-detail')?.textContent).toContain('Niveau');
     expect(root.querySelector('.brand')).not.toBeNull();
   });
 });

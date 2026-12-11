@@ -2,6 +2,7 @@
 // comptes, parties enregistrées (avec replay), progression, classements, présence en temps réel.
 // Le contenu des champs `key`, `replay` et `state` est défini par chaque jeu (voir shared/games).
 
+import { toVictoryAnimationId, type VictoryAnimationId } from './animations.ts';
 import type { Avatar } from './avatars.ts';
 import { type DiamondReason, isDiamondReason } from './economy.ts';
 import { isReactionCode, type ReactionCode } from './reactions.ts';
@@ -235,6 +236,7 @@ export interface CelebrationNotice {
   game: GameId;
   key: string;
   reason: DiamondReason;
+  animation: VictoryAnimationId;
   at: number;
 }
 
@@ -393,7 +395,8 @@ export function parseCelebration(value: unknown): CelebrationNotice | null {
   const at = value['at'];
   if (!isId(player) || !isShortString(name, LIMITS.name) || !isGameId(game)) return null;
   if (!isShortString(key, LIMITS.key) || !isDiamondReason(reason) || !isTimestamp(at)) return null;
-  return { player, name, game, key, reason, at };
+  const animation = toVictoryAnimationId(value['animation']);
+  return { player, name, game, key, reason, animation, at };
 }
 
 function parseChatMessage(value: unknown): ChatMessage | null {

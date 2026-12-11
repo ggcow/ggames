@@ -8,6 +8,7 @@ import { ApiClient } from './api.ts';
 import { setAvatar, setAvatars } from './avatar.ts';
 import { ChatStore } from './chat.ts';
 import type { AppContext, ScreenHandle } from './context.ts';
+import { enqueueCelebration } from './effects/overlay.ts';
 import { detectLang, isLang, type Lang } from './i18n.ts';
 import type { Installer } from './install.ts';
 import { LiveClient } from './live.ts';
@@ -20,7 +21,7 @@ import { mountPlayer } from './screens/player.ts';
 import { mountRun } from './screens/run.ts';
 import { createLocalStore, type LocalStore } from './storage.ts';
 import { PLATFORM_STRINGS } from './strings.ts';
-import { closeModals, showAppName, toast } from './ui.ts';
+import { closeModals, showAppName } from './ui.ts';
 
 const SESSION_KEY = 'session';
 const LANG_KEY = 'lang';
@@ -262,15 +263,23 @@ export class App {
     if (game === null || message.game === game) this.screen?.onDataChanged?.();
   }
 
-  /** Bandeau global : un gain de diamants se voit où que soit le joueur (menu, salon, autre jeu). */
+  /** Célébration globale : un gain de diamants se voit où que soit le joueur (menu, salon, autre jeu). */
   private showCelebration(notice: CelebrationNotice): void {
     const t = PLATFORM_STRINGS[this.lang];
-    const text =
+    const game = findClientGame(notice.game);
+    const gameName = game ? game.name[this.lang] : notice.game;
+    const levelLabel = game ? game.keyLabel(notice.key, this.lang) : notice.key;
+    const message =
       notice.reason === 'perfect'
         ? t.celebratePerfect(notice.name)
         : notice.reason === 'record'
           ? t.celebrateRecord(notice.name)
           : t.celebrateFirstWin(notice.name);
-    toast(text);
+    enqueueCelebration({
+      message,
+      detail: `${gameName} — ${levelLabel}`,
+      reason: notice.reason,
+      reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    });
   }
 }
