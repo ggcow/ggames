@@ -9,7 +9,7 @@ import { createLocalStore } from '../../src/client/platform/storage.ts';
 import { PLATFORM_STRINGS } from '../../src/client/platform/strings.ts';
 import type { Account } from '../../src/shared/platform/protocol.ts';
 
-const me: Account = { id: 'abc123', name: 'Léa', created: 1, login: 'lea', avatar: '🐶' };
+const me: Account = { id: 'abc123', name: 'Léa', created: 1, login: 'lea', avatar: '🐶', coins: 0, diamonds: 0 };
 
 /** Contexte d'application réel, sans réseau : l'API répond des listes vides, le temps réel n'est pas connecté. */
 function context(): AppContext {

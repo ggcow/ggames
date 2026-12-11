@@ -9,9 +9,16 @@ import { fiolesLevel, solve } from '../support/fioles-solver.ts';
 
 const world = () => (env.WORLD as DurableObjectNamespace<World>).getByName('main');
 
+/** Remet la table `players` dans son état d'avant les deux monnaies. */
+const rewindEconomy = (sql: SqlStorage) => {
+  sql.exec('ALTER TABLE players DROP COLUMN coins');
+  sql.exec('ALTER TABLE players DROP COLUMN diamonds');
+};
+
 /** Remet la table `players` dans son état d'avant l'animal de chaque joueur. */
 const rewindAvatar = (sql: SqlStorage) => {
   sql.exec('DROP TABLE saved_runs');
+  rewindEconomy(sql);
   sql.exec('DROP INDEX players_avatar');
   sql.exec('ALTER TABLE players DROP COLUMN avatar');
 };
@@ -211,6 +218,7 @@ describe('schéma', () => {
       insert('run302', 'fioles', 5);
       insert('run303', 'pandas', 0);
       sql.exec('DROP TABLE saved_runs');
+      rewindEconomy(sql);
       sql.exec('UPDATE schema_version SET version = 11');
       migrate(sql);
       const left = sql.exec<{ id: string }>('SELECT id FROM runs ORDER BY id').toArray();
@@ -226,6 +234,7 @@ describe('schéma', () => {
         "INSERT INTO players (id, name, name_key, login, login_key, password_hash, created, avatar) VALUES ('xyz789', 'Léa', 'léa', 'lea', 'lea', 'x', 1, NULL)",
       );
       sql.exec('ALTER TABLE saved_runs DROP COLUMN memo');
+      rewindEconomy(sql);
       sql.exec(
         "INSERT INTO saved_runs (player, game, key, replay, duration_ms, updated) VALUES ('xyz789', 'pandas', 'c:1', '', 1, 1)",
       );
@@ -256,12 +265,30 @@ describe('schéma', () => {
       insert('run403', 'pandas', 'lost', 3);
       insert('run404', 'couteaux', 'won', 2);
       sql.exec('DROP TABLE saved_runs');
+      rewindEconomy(sql);
       // Version 12 : les migrations suivantes sont celle-ci (Pandas) puis la table des parties en cours.
       sql.exec('UPDATE schema_version SET version = 12');
       migrate(sql);
       const left = sql.exec<{ id: string }>('SELECT id FROM runs ORDER BY id').toArray();
       expect(left.map((row) => row.id)).toEqual(['run402', 'run403', 'run404']);
       expect(sql.exec<{ version: number }>('SELECT version FROM schema_version').one().version).toBe(SCHEMA_VERSION);
+    });
+  });
+
+  it('ajoute les soldes des deux monnaies à zéro pour les comptes existants', async () => {
+    await runInDurableObject(world(), (_instance, state) => {
+      const { sql } = state.storage;
+      sql.exec(
+        "INSERT INTO players (id, name, name_key, login, login_key, password_hash, created) VALUES ('xyz789', 'Zoé', 'zoé', 'zoe', 'zoe', 'x', 1)",
+      );
+      sql.exec('ALTER TABLE players DROP COLUMN coins');
+      sql.exec('ALTER TABLE players DROP COLUMN diamonds');
+      sql.exec('UPDATE schema_version SET version = ?', SCHEMA_VERSION - 1);
+      migrate(sql);
+      const row = sql
+        .exec<{ coins: number; diamonds: number }>("SELECT coins, diamonds FROM players WHERE id = 'xyz789'")
+        .one();
+      expect(row).toEqual({ coins: 0, diamonds: 0 });
     });
   });
 });

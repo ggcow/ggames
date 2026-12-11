@@ -48,6 +48,15 @@ export function mountHub(host: HTMLElement, ctx: AppContext): ScreenHandle {
         { class: 'account-text' },
         h('small', null, t.welcome),
         noTranslate(h('strong', null, ctx.me.name)),
+        h(
+          'span',
+          {
+            class: 'chips balances',
+            attrs: { 'aria-label': `${ctx.me.coins} ${t.coins}, ${ctx.me.diamonds} ${t.diamonds}` },
+          },
+          chip(`🪙 ${ctx.me.coins}`),
+          chip(`💎 ${ctx.me.diamonds}`),
+        ),
         h('small', null, ...withName(t.loginIs, ctx.me.login)),
       ),
       h('button', { class: 'btn small', on: { click: editAccount } }, t.editAccount),

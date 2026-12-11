@@ -14,11 +14,13 @@ import { encodeActions as encodePandas } from '../../src/shared/games/pandas/def
 import type { Account, GameState, Presence, SavedRun, SubmitRunResponse } from '../../src/shared/platform/protocol.ts';
 import { pandasLevel, pandasSolution } from '../support/pandas.ts';
 
-const me: Account = { id: 'abc123', name: 'Léa', created: 1, login: 'lea', avatar: '🐶' };
+const me: Account = { id: 'abc123', name: 'Léa', created: 1, login: 'lea', avatar: '🐶', coins: 0, diamonds: 0 };
 const state: GameState = { players: [me], progress: [], records: {}, lockedUntil: {} };
 const won: SubmitRunResponse = {
   run: { id: 'r1', game: 'pandas', key: 'c:1', player: me.id, status: 'won', value: 5, durationMs: 1, ended: 1 },
   records: [{ player: me.id, value: 5, run: 'r1' }],
+  reward: { coins: 10, diamonds: 3, reasons: ['perfect', 'record', 'firstWin'] },
+  balances: { coins: 10, diamonds: 3 },
 };
 
 /** Présence figée : les joueurs en direct que voit l'écran, sans connexion. */
@@ -112,6 +114,9 @@ describe('fin de partie', () => {
     await settle();
     attemptAll(host, pandasSolution(pandasLevel(1)));
     await settle();
+    expect(document.querySelector('.modal h2')?.textContent).toBe(PLATFORM_STRINGS.fr.won);
+    expect(document.querySelector('.modal-box')?.textContent).toContain(PLATFORM_STRINGS.fr.rewardCoins(10));
+    expect(document.querySelector('.modal-box')?.textContent).toContain(PLATFORM_STRINGS.fr.rewardDiamonds(3));
     const buttons = [...document.querySelectorAll<HTMLButtonElement>('.modal-buttons button')];
     expect(buttons.map((button) => button.textContent)).toEqual(['Suivant', '⟲ Rejouer', '← Retour']);
     buttons[1]?.click();

@@ -5,6 +5,7 @@ import type {
   RaceVoiceRead,
   ReactionNotice,
   RecordEntry,
+  Reward,
   SavedRun,
 } from '../../../shared/platform/protocol.ts';
 import { denseRanks, recordStanding } from '../../../shared/platform/ranking.ts';
@@ -468,7 +469,12 @@ export function mountPlay(host: HTMLElement, ctx: AppContext, game: ClientGame, 
         const durationMs = Date.now() - started;
         saveQueue = saveQueue
           .then(() => api.submitRun(gameId, { key, status, durationMs, replay }))
-          .then(({ run, records }) => showResult(status === 'won', run.value, records))
+          .then(({ run, records, reward, balances }) => {
+            // Le compte de l'accueil est le même objet : ses soldes suivent sans recharger la session.
+            ctx.me.coins = balances.coins;
+            ctx.me.diamonds = balances.diamonds;
+            showResult(status === 'won', run.value, records, reward);
+          })
           .catch((error: unknown) => toast(errorMessage(error, t)));
       },
     });
@@ -518,7 +524,16 @@ export function mountPlay(host: HTMLElement, ctx: AppContext, game: ClientGame, 
     return next !== null && game.definition.isUnlocked(next, keys) && !coolingDown(next) ? next : null;
   };
 
-  const showResult = (won: boolean, value: number, records: RecordEntry[]) => {
+  /** Récompense gagnée, affichée dans la modale de victoire : pièces toujours, diamants seulement s'il y en a. */
+  const rewardNote = (reward: Reward): Child =>
+    h(
+      'p',
+      { class: 'reward-note' },
+      t.rewardCoins(reward.coins),
+      reward.diamonds > 0 ? ` · ${t.rewardDiamonds(reward.diamonds)}` : null,
+    );
+
+  const showResult = (won: boolean, value: number, records: RecordEntry[], reward: Reward) => {
     // Une défaite qui bloque le niveau ne propose pas de le rejouer, mais propose le suivant s'il est ouvert.
     const cooldown = won ? 0 : game.definition.lossCooldownMs;
     const next = won || cooldown > 0 ? nextAfter(won) : null;
@@ -527,6 +542,7 @@ export function mountPlay(host: HTMLElement, ctx: AppContext, game: ClientGame, 
       [
         h('div', { class: 'modal-emoji' }, perfect ? '💎' : won ? '🎉' : '😵'),
         h('h2', null, won ? t.won : t.lost),
+        won ? rewardNote(reward) : null,
         perfect ? h('p', { class: 'perfect-note' }, t.perfect) : null,
         cooldown > 0 ? h('p', { class: 'muted' }, t.cooldownHint(minutesLeft(cooldown))) : null,
         won && format && view ? recordNote(view, records, value, game.definition.scoreOrder, t) : null,

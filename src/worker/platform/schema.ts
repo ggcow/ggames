@@ -166,6 +166,11 @@ const MIGRATIONS: readonly string[] = [
   `
   ALTER TABLE saved_runs ADD COLUMN memo TEXT NOT NULL DEFAULT '';
   `,
+  // Deux monnaies partagées par tous les jeux : les pièces et les diamants gagnés en jouant.
+  `
+  ALTER TABLE players ADD COLUMN coins INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE players ADD COLUMN diamonds INTEGER NOT NULL DEFAULT 0;
+  `,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

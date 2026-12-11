@@ -10,7 +10,7 @@ import { PLATFORM_STRINGS } from '../../src/client/platform/strings.ts';
 import type { Account } from '../../src/shared/platform/protocol.ts';
 
 const t = PLATFORM_STRINGS.fr;
-const me: Account = { id: 'abc123', name: 'Léa', created: 1, login: 'lea', avatar: '🐶' };
+const me: Account = { id: 'abc123', name: 'Léa', created: 1, login: 'lea', avatar: '🐶', coins: 0, diamonds: 0 };
 
 function context(logout: () => Promise<void>): AppContext {
   const api = new ApiClient(vi.fn(async () => new Response('[]', { status: 200 })));
@@ -54,6 +54,18 @@ describe('accueil', () => {
     expect(button?.querySelector('.power')).not.toBeNull();
     button?.click();
     expect(logout).toHaveBeenCalledOnce();
+    handle.dispose?.();
+  });
+
+  it('affiche les deux soldes du compte à côté du pseudo', async () => {
+    const host = document.createElement('div');
+    const rich = { ...me, coins: 42, diamonds: 7 };
+    const base = context(vi.fn(async () => undefined));
+    const handle = mountHub(host, { ...base, me: rich });
+    await vi.waitFor(() => expect(host.querySelector('.brand')).not.toBeNull());
+    const balances = host.querySelector('.balances');
+    expect(balances?.textContent).toContain('42');
+    expect(balances?.textContent).toContain('7');
     handle.dispose?.();
   });
 
