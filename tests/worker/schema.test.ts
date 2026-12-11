@@ -291,4 +291,16 @@ describe('schéma', () => {
       expect(row).toEqual({ coins: 0, diamonds: 0 });
     });
   });
+
+  it('rattrape une étape sautée quand la base a déjà les colonnes des monnaies', async () => {
+    await runInDurableObject(world(), (_instance, state) => {
+      const { sql } = state.storage;
+      sql.exec('ALTER TABLE saved_runs DROP COLUMN memo');
+      sql.exec('UPDATE schema_version SET version = ?', SCHEMA_VERSION - 1);
+      migrate(sql);
+      const columns = sql.exec<{ name: string }>('PRAGMA table_info(saved_runs)').toArray();
+      expect(columns.map((column) => column.name)).toContain('memo');
+      expect(sql.exec<{ version: number }>('SELECT version FROM schema_version').one().version).toBe(SCHEMA_VERSION);
+    });
+  });
 });

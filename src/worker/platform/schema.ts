@@ -175,16 +175,48 @@ const MIGRATIONS: readonly string[] = [
 
 export const SCHEMA_VERSION = MIGRATIONS.length;
 
+const columnNames = (sql: SqlStorage, table: string): string[] => {
+  try {
+    return sql
+      .exec<{ name: string }>(`PRAGMA table_info(${table})`)
+      .toArray()
+      .map((row) => row.name);
+  } catch {
+    return [];
+  }
+};
+
+/** Ajoute la colonne seulement si la table existe et qu'elle lui manque. */
+const ensureColumn = (sql: SqlStorage, table: string, column: string, definition: string): void => {
+  const columns = columnNames(sql, table);
+  if (columns.length === 0 || columns.includes(column)) return;
+  sql.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+};
+
+const isDuplicateColumn = (error: unknown): boolean =>
+  error instanceof Error && error.message.includes('duplicate column name');
+
 export function migrate(sql: SqlStorage): void {
   sql.exec(
     'CREATE TABLE IF NOT EXISTS schema_version (id INTEGER PRIMARY KEY CHECK (id = 1), version INTEGER NOT NULL)',
   );
   const current = sql.exec<{ version: number }>('SELECT version FROM schema_version').toArray()[0]?.version ?? 0;
   MIGRATIONS.slice(current).forEach((step, index) => {
-    sql.exec(step);
+    try {
+      sql.exec(step);
+    } catch (error) {
+      // Une étape qui ajoute une colonne déjà présente a atteint son but : la base a connu cette étape
+      // sous un autre numéro de version. Toute autre erreur reste fatale.
+      if (!isDuplicateColumn(error)) throw error;
+    }
     sql.exec(
       'INSERT INTO schema_version (id, version) VALUES (1, ?) ON CONFLICT (id) DO UPDATE SET version = excluded.version',
       current + index + 1,
     );
   });
+  // Les étapes ajoutées après la restauration d'une étape retirée peuvent manquer à une base dont le
+  // numéro de version a avancé : on converge vers le schéma cible colonne par colonne.
+  ensureColumn(sql, 'players', 'coins', 'INTEGER NOT NULL DEFAULT 0');
+  ensureColumn(sql, 'players', 'diamonds', 'INTEGER NOT NULL DEFAULT 0');
+  ensureColumn(sql, 'saved_runs', 'memo', "TEXT NOT NULL DEFAULT ''");
 }
