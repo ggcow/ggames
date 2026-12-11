@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.49](https://github.com/ggcow/ggames/compare/v0.5.48...v0.5.49) (2026-12-11)
+
+### Fonctionnalités
+
+* **client:** célébrer sa victoire à la première personne avant le bilan ([fb06717](https://github.com/ggcow/ggames/commit/fb0671744b45e034f0c2377555fa5f055ddee6fa))
+* **platform:** animer les célébrations de victoire ([b2588d3](https://github.com/ggcow/ggames/commit/b2588d3525073b64f3c65e74b09b843c1576f2de))
+* **platform:** rétablir les monnaies avec le barème définitif ([0b5efb3](https://github.com/ggcow/ggames/commit/0b5efb3d829e60cfabd8653cd6b31c28f07d01e3))
+
+### Corrections
+
+* **client:** bloquer les entrées et fondre la fin des célébrations ([b3cbd7d](https://github.com/ggcow/ggames/commit/b3cbd7d2ce698a268b4b18510be9acc7edf768cd))
+* **platform:** afficher la célébration du gagnant depuis sa réponse ([fdd7058](https://github.com/ggcow/ggames/commit/fdd7058ed3f03aeaabd613fa750da90fd8e4c389))
+* **platform:** diffuser chaque célébration sans long blocage ([fc146dc](https://github.com/ggcow/ggames/commit/fc146dc439f736fef37b958398a0dd1eee16d2c8))
+* **worker:** rattraper les migrations sautées par une base déjà migrée ([c9d3e14](https://github.com/ggcow/ggames/commit/c9d3e14906bcc3e8830c73f06c8504b11b0c14b0))
+
+### Documentation
+
+* **platform:** planifier l'économie et les animations ([644aba4](https://github.com/ggcow/ggames/commit/644aba4bb26ed8565f338a259ee1884c6e27b2fa))
+* **platform:** suivre les tâches dans un fichier local ([6ba6e24](https://github.com/ggcow/ggames/commit/6ba6e24dc4b82898ff1c4dd75b6e671cb3803304))
+
 ## [0.5.48](https://github.com/ggcow/ggames/compare/v0.5.47...v0.5.48) (2026-12-08)
 
 ### Corrections
