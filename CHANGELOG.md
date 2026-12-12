@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.51](https://github.com/ggcow/ggames/compare/v0.5.50...v0.5.51) (2026-12-12)
+
+### Corrections
+
+* **client:** remplacer les éclats de la célébration par un halo ([444aa9f](https://github.com/ggcow/ggames/commit/444aa9f10f4f1904c16993dbdda10ede20736a40))
+
 ## [0.5.50](https://github.com/ggcow/ggames/compare/v0.5.49...v0.5.50) (2026-12-11)
 
 ### Corrections
