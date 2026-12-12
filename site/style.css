@@ -602,6 +602,19 @@ input[type="range"] {
       0 0 26px 10px rgba(120, 230, 255, 0.7);
   }
 }
+/* Aura autour d'un avatar qui porte déjà un cadre : les deux effets se cumulent. */
+.avatar-aura {
+  display: inline-flex;
+  padding: 6px;
+  border-radius: 50%;
+  box-shadow: 0 0 18px 6px rgba(90, 210, 255, 0.55);
+  animation: avatar-aura 2.6s ease-in-out infinite;
+}
+@keyframes avatar-aura {
+  50% {
+    box-shadow: 0 0 26px 10px rgba(120, 230, 255, 0.7);
+  }
+}
 
 /* Aperçu du magasin : page de test, sans compte ni achat. */
 .preview-balance {
@@ -2691,6 +2704,7 @@ input[type="range"] {
   .fx-halo,
   .frame-neon,
   .frame-diamond,
+  .avatar-aura,
   .bq-pot.revealed .bq-slot.front .bq-flower,
   .bq-pot.shake,
   .pd-cell.shake,
