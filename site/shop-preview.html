@@ -9,6 +9,31 @@
     <link rel="icon" href="/icons/favicon.png">
   </head>
   <body>
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <symbol id="car-h" viewBox="0 0 100 44">
+        <rect x="2" y="2" width="96" height="40" rx="11" fill="currentColor"></rect>
+        <path d="M28 8h20l8 6v16l-8 6H28z" fill="#1b2742" opacity=".78"></path>
+        <rect x="62" y="10" width="20" height="24" rx="5" fill="#1b2742" opacity=".55"></rect>
+        <rect x="12" y="8" width="6" height="28" rx="3" fill="rgba(255,255,255,.25)"></rect>
+        <rect x="50" y="14" width="8" height="16" rx="2" fill="rgba(255,255,255,.14)"></rect>
+        <circle cx="20" cy="3" r="4" fill="#0b0f1a"></circle>
+        <circle cx="80" cy="3" r="4" fill="#0b0f1a"></circle>
+        <circle cx="20" cy="41" r="4" fill="#0b0f1a"></circle>
+        <circle cx="80" cy="41" r="4" fill="#0b0f1a"></circle>
+      </symbol>
+      <symbol id="car-v" viewBox="0 0 44 100">
+        <rect x="2" y="2" width="40" height="96" rx="11" fill="currentColor"></rect>
+        <path d="M8 54h28v12l-6 6H14l-6-6z" fill="#1b2742" opacity=".78"></path>
+        <rect x="12" y="32" width="20" height="18" rx="4" fill="rgba(255,255,255,.14)"></rect>
+        <rect x="12" y="12" width="20" height="10" rx="3" fill="#1b2742" opacity=".55"></rect>
+        <rect x="8" y="92" width="8" height="3" rx="1" fill="rgba(255,255,255,.55)"></rect>
+        <rect x="28" y="92" width="8" height="3" rx="1" fill="rgba(255,255,255,.55)"></rect>
+        <circle cx="3" cy="20" r="4" fill="#0b0f1a"></circle>
+        <circle cx="41" cy="20" r="4" fill="#0b0f1a"></circle>
+        <circle cx="3" cy="80" r="4" fill="#0b0f1a"></circle>
+        <circle cx="41" cy="80" r="4" fill="#0b0f1a"></circle>
+      </symbol>
+    </svg>
     <main id="app" class="preview-page">
       <header class="topbar">
         <button class="round" type="button" aria-label="Retour" onclick="location.href='/'"><span class="chevron"></span></button>
@@ -22,10 +47,6 @@
       </div>
 
       <p class="preview-note">Page de test. Aucun achat réel, aucun compte, aucune partie.</p>
-
-      <button id="preview-motion" class="btn small preview-motion-button" type="button" aria-pressed="false">
-        Animer les aperçus
-      </button>
 
       <section class="section">
         <h3 class="section-title">Cadres d'avatar</h3>
@@ -72,120 +93,187 @@
       </section>
 
       <section class="section">
-        <h3 class="section-title">Skins de jeu</h3>
+        <h3 class="section-title">Jeux — base et skins</h3>
         <div class="preview-skins">
           <article class="preview-skin-card">
-            <div class="skin-stage">
-              <div class="board preview-fioles" style="--tw: 28px">
-                <div class="board-row">
-                  <div class="tube"><div class="glass">
-                    <div class="ball" style="background: #ff9ecd"></div>
-                    <div class="ball" style="background: #ffd6a5"></div>
-                    <div class="ball" style="background: #9bf6ff"></div>
-                    <div class="ball" style="background: #bdb2ff"></div>
-                  </div></div>
-                  <div class="tube"><div class="glass">
-                    <div class="ball" style="background: #bdb2ff"></div>
-                    <div class="ball" style="background: #ff9ecd"></div>
-                    <div class="ball" style="background: #ffd6a5"></div>
-                    <div class="ball" style="background: #9bf6ff"></div>
-                  </div></div>
-                  <div class="tube"><div class="glass">
-                    <div class="ball" style="background: #9bf6ff"></div>
-                    <div class="ball" style="background: #bdb2ff"></div>
-                    <div class="ball" style="background: #ff9ecd"></div>
-                    <div class="ball" style="background: #ffd6a5"></div>
-                  </div></div>
-                  <div class="tube"><div class="glass">
-                    <div class="ball" style="background: #ffd6a5"></div>
-                    <div class="ball" style="background: #9bf6ff"></div>
-                    <div class="ball" style="background: #bdb2ff"></div>
-                    <div class="ball" style="background: #ff9ecd"></div>
-                  </div></div>
-                  <div class="tube"><div class="glass">
-                    <div class="ball" style="background: #ff9ecd"></div>
-                    <div class="ball" style="background: #9bf6ff"></div>
-                    <div class="ball" style="background: #bdb2ff"></div>
-                    <div class="ball" style="background: #ffd6a5"></div>
-                  </div></div>
-                  <div class="tube"><div class="glass">
-                    <div class="ball" style="background: #bdb2ff"></div>
-                    <div class="ball" style="background: #ffd6a5"></div>
-                    <div class="ball" style="background: #ff9ecd"></div>
-                    <div class="ball" style="background: #9bf6ff"></div>
-                  </div></div>
+            <div class="skin-head">
+              <span class="list-text">
+                <strong>Fioles</strong>
+                <small>Base gratuite : verre épais et boules. Skin Potion : liquide, surface et bouchon.</small>
+              </span>
+              <button class="btn small primary" type="button">Potion · 12 💎</button>
+            </div>
+            <div class="game-compare">
+              <div class="game-preview">
+                <span class="game-label">Base</span>
+                <div class="mock-tubes">
+                  <div class="mock-tube">
+                    <div class="mock-orb" style="--c: #ff9ecd"></div>
+                    <div class="mock-orb" style="--c: #ffd6a5"></div>
+                    <div class="mock-orb" style="--c: #9bf6ff"></div>
+                  </div>
+                  <div class="mock-tube">
+                    <div class="mock-orb" style="--c: #9bf6ff"></div>
+                    <div class="mock-orb" style="--c: #bdb2ff"></div>
+                    <div class="mock-orb" style="--c: #ff9ecd"></div>
+                  </div>
+                  <div class="mock-tube">
+                    <div class="mock-orb" style="--c: #bdb2ff"></div>
+                    <div class="mock-orb" style="--c: #ffd6a5"></div>
+                    <div class="mock-orb" style="--c: #9bf6ff"></div>
+                  </div>
+                  <div class="mock-tube">
+                    <div class="mock-orb" style="--c: #ffd6a5"></div>
+                    <div class="mock-orb" style="--c: #ff9ecd"></div>
+                    <div class="mock-orb" style="--c: #bdb2ff"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="game-preview">
+                <span class="game-label">Potion</span>
+                <div class="mock-tubes">
+                  <div class="mock-tube corked">
+                    <div class="mock-liquid" style="--c: #ff9ecd"></div>
+                    <div class="mock-liquid" style="--c: #ffd6a5"></div>
+                    <div class="mock-liquid" style="--c: #9bf6ff"></div>
+                    <div class="mock-liquid surface" style="--c: #bdb2ff"></div>
+                  </div>
+                  <div class="mock-tube corked">
+                    <div class="mock-liquid" style="--c: #9bf6ff"></div>
+                    <div class="mock-liquid" style="--c: #bdb2ff"></div>
+                    <div class="mock-liquid" style="--c: #ff9ecd"></div>
+                    <div class="mock-liquid surface" style="--c: #ffd6a5"></div>
+                  </div>
+                  <div class="mock-tube corked">
+                    <div class="mock-liquid" style="--c: #bdb2ff"></div>
+                    <div class="mock-liquid" style="--c: #ffd6a5"></div>
+                    <div class="mock-liquid" style="--c: #9bf6ff"></div>
+                    <div class="mock-liquid surface" style="--c: #ff9ecd"></div>
+                  </div>
+                  <div class="mock-tube corked">
+                    <div class="mock-liquid" style="--c: #ffd6a5"></div>
+                    <div class="mock-liquid" style="--c: #ff9ecd"></div>
+                    <div class="mock-liquid" style="--c: #bdb2ff"></div>
+                    <div class="mock-liquid surface" style="--c: #9bf6ff"></div>
+                  </div>
                 </div>
               </div>
             </div>
+          </article>
+
+          <article class="preview-skin-card">
             <div class="skin-head">
               <span class="list-text">
-                <strong>Fioles — Bonbon</strong>
-                <small>Boules pastel, verre givré. Chaque couleur reste distincte.</small>
+                <strong>Parking</strong>
+                <small>Base gratuite : voitures dessinées. Skin Sport : bandes et aileron, voiture rouge inchangée.</small>
               </span>
-              <button class="btn small primary" type="button">12 💎</button>
+              <button class="btn small primary" type="button">Sport · 12 💎</button>
+            </div>
+            <div class="game-compare">
+              <div class="game-preview">
+                <span class="game-label">Base</span>
+                <div class="mock-lot" style="--cs: 22px; --n: 5">
+                  <div class="mock-car" style="--r: 2; --c: 0; --len: 2; --paint: #f03e3e">
+                    <svg role="img" aria-label="Voiture"><use href="#car-h"></use></svg>
+                  </div>
+                  <div class="mock-car vertical" style="--r: 0; --c: 3; --len: 2; --paint: #22d3ee">
+                    <svg role="img" aria-label="Voiture"><use href="#car-v"></use></svg>
+                  </div>
+                  <div class="mock-car" style="--r: 4; --c: 1; --len: 2; --paint: #facc15">
+                    <svg role="img" aria-label="Voiture"><use href="#car-h"></use></svg>
+                  </div>
+                  <div class="mock-car vertical" style="--r: 0; --c: 0; --len: 2; --paint: #f472b6">
+                    <svg role="img" aria-label="Voiture"><use href="#car-v"></use></svg>
+                  </div>
+                  <div class="mock-car vertical" style="--r: 2; --c: 3; --len: 2; --paint: #4ade80">
+                    <svg role="img" aria-label="Voiture"><use href="#car-v"></use></svg>
+                  </div>
+                  <div class="mock-car" style="--r: 0; --c: 1; --len: 2; --paint: #a78bfa">
+                    <svg role="img" aria-label="Voiture"><use href="#car-h"></use></svg>
+                  </div>
+                </div>
+              </div>
+              <div class="game-preview">
+                <span class="game-label">Sport</span>
+                <div class="mock-lot" style="--cs: 22px; --n: 5">
+                  <div class="mock-car" style="--r: 2; --c: 0; --len: 2; --paint: #f03e3e">
+                    <svg role="img" aria-label="Voiture"><use href="#car-h"></use></svg>
+                  </div>
+                  <div class="mock-car vertical sport" style="--r: 0; --c: 3; --len: 2; --paint: #22d3ee">
+                    <svg role="img" aria-label="Voiture"><use href="#car-v"></use></svg>
+                  </div>
+                  <div class="mock-car sport" style="--r: 4; --c: 1; --len: 2; --paint: #facc15">
+                    <svg role="img" aria-label="Voiture"><use href="#car-h"></use></svg>
+                  </div>
+                  <div class="mock-car vertical sport" style="--r: 0; --c: 0; --len: 2; --paint: #f472b6">
+                    <svg role="img" aria-label="Voiture"><use href="#car-v"></use></svg>
+                  </div>
+                  <div class="mock-car vertical sport" style="--r: 2; --c: 3; --len: 2; --paint: #4ade80">
+                    <svg role="img" aria-label="Voiture"><use href="#car-v"></use></svg>
+                  </div>
+                  <div class="mock-car sport" style="--r: 0; --c: 1; --len: 2; --paint: #a78bfa">
+                    <svg role="img" aria-label="Voiture"><use href="#car-h"></use></svg>
+                  </div>
+                </div>
+              </div>
             </div>
           </article>
 
           <article class="preview-skin-card">
-            <div class="skin-stage">
-              <div
-                class="pk-lot"
-                style="--cs: 25px; --n: 6; --exit: 2; --gap: 2px; --pk-ground: #0b1430; --pk-wall: #050814"
-              >
-                <div class="pk-exit"></div>
-                <div class="pk-car pk-h pk-red" style="--r: 2; --c: 0; --len: 2; --paint: #f03e3e"></div>
-                <div class="pk-car pk-v" style="--r: 0; --c: 4; --len: 3; --paint: #22d3ee"></div>
-                <div class="pk-car pk-h" style="--r: 4; --c: 1; --len: 2; --paint: #facc15"></div>
-                <div class="pk-car pk-v" style="--r: 0; --c: 1; --len: 2; --paint: #f472b6"></div>
-                <div class="pk-car pk-h" style="--r: 5; --c: 2; --len: 3; --paint: #4ade80"></div>
-                <div class="pk-car pk-v" style="--r: 0; --c: 5; --len: 2; --paint: #a78bfa"></div>
-              </div>
-            </div>
             <div class="skin-head">
               <span class="list-text">
-                <strong>Parking — Nuit</strong>
-                <small>Parking sombre, voitures néon. La voiture rouge reste rouge.</small>
+                <strong>Pandas</strong>
+                <small>Base gratuite : grille lisible. Skin Bambou : cadre décoré, mêmes couleurs de jeu.</small>
               </span>
-              <button class="btn small primary" type="button">12 💎</button>
+              <button class="btn small primary" type="button">Bambou · 12 💎</button>
             </div>
-          </article>
-
-          <article class="preview-skin-card">
-            <div class="skin-stage">
-              <div class="pd-grid" style="--n: 5; --cs: 34px">
-                <div class="pd-cell" style="background: #c0eb75"></div>
-                <div class="pd-cell" style="background: #c0eb75"></div>
-                <div class="pd-cell panda" style="background: #8ce99a">🐼</div>
-                <div class="pd-cell" style="background: #8ce99a"></div>
-                <div class="pd-cell" style="background: #8ce99a"></div>
-                <div class="pd-cell" style="background: #c0eb75">✕</div>
-                <div class="pd-cell" style="background: #c0eb75"></div>
-                <div class="pd-cell" style="background: #8ce99a"></div>
-                <div class="pd-cell" style="background: #8ce99a"></div>
-                <div class="pd-cell panda" style="background: #8ce99a">🐼</div>
-                <div class="pd-cell panda" style="background: #c0eb75">🐼</div>
-                <div class="pd-cell" style="background: #ffec99"></div>
-                <div class="pd-cell" style="background: #ffec99"></div>
-                <div class="pd-cell" style="background: #b2f2bb"></div>
-                <div class="pd-cell" style="background: #b2f2bb"></div>
-                <div class="pd-cell" style="background: #c0eb75"></div>
-                <div class="pd-cell" style="background: #ffec99"></div>
-                <div class="pd-cell" style="background: #ffec99"></div>
-                <div class="pd-cell panda" style="background: #b2f2bb">🐼</div>
-                <div class="pd-cell" style="background: #b2f2bb"></div>
-                <div class="pd-cell" style="background: #d8f5a2"></div>
-                <div class="pd-cell panda" style="background: #d8f5a2">🐼</div>
-                <div class="pd-cell" style="background: #d8f5a2"></div>
-                <div class="pd-cell" style="background: #b2f2bb">✕</div>
-                <div class="pd-cell" style="background: #b2f2bb"></div>
+            <div class="game-compare">
+              <div class="game-preview">
+                <span class="game-label">Base</span>
+                <div class="pd-grid" style="--n: 4; --cs: 26px">
+                  <div class="pd-cell" style="background: #b2f2bb"></div>
+                  <div class="pd-cell panda" style="background: #ffd8a8">🐼</div>
+                  <div class="pd-cell" style="background: #ffd8a8"></div>
+                  <div class="pd-cell" style="background: #ffd8a8"></div>
+                  <div class="pd-cell" style="background: #b2f2bb">✕</div>
+                  <div class="pd-cell" style="background: #a5d8ff"></div>
+                  <div class="pd-cell" style="background: #a5d8ff"></div>
+                  <div class="pd-cell panda" style="background: #ffd8a8">🐼</div>
+                  <div class="pd-cell panda" style="background: #fcc2d7">🐼</div>
+                  <div class="pd-cell" style="background: #a5d8ff"></div>
+                  <div class="pd-cell" style="background: #a5d8ff"></div>
+                  <div class="pd-cell" style="background: #ffd8a8">✕</div>
+                  <div class="pd-cell" style="background: #fcc2d7"></div>
+                  <div class="pd-cell" style="background: #fcc2d7"></div>
+                  <div class="pd-cell panda" style="background: #b2f2bb">🐼</div>
+                  <div class="pd-cell" style="background: #b2f2bb"></div>
+                </div>
               </div>
-            </div>
-            <div class="skin-head">
-              <span class="list-text">
-                <strong>Pandas — Bambou</strong>
-                <small>Grille verte, bosquets chauds. Le panda reste bien visible.</small>
-              </span>
-              <button class="btn small primary" type="button">12 💎</button>
+              <div class="game-preview">
+                <span class="game-label">Bambou</span>
+                <div class="panda-frame">
+                  <span class="bamboo left"></span>
+                  <span class="bamboo right"></span>
+                  <div class="pd-grid" style="--n: 4; --cs: 26px">
+                    <div class="pd-cell" style="background: #b2f2bb"></div>
+                    <div class="pd-cell panda" style="background: #ffd8a8">🐼</div>
+                    <div class="pd-cell" style="background: #ffd8a8"></div>
+                    <div class="pd-cell" style="background: #ffd8a8"></div>
+                    <div class="pd-cell" style="background: #b2f2bb">✕</div>
+                    <div class="pd-cell" style="background: #a5d8ff"></div>
+                    <div class="pd-cell" style="background: #a5d8ff"></div>
+                    <div class="pd-cell panda" style="background: #ffd8a8">🐼</div>
+                    <div class="pd-cell panda" style="background: #fcc2d7">🐼</div>
+                    <div class="pd-cell" style="background: #a5d8ff"></div>
+                    <div class="pd-cell" style="background: #a5d8ff"></div>
+                    <div class="pd-cell" style="background: #ffd8a8">✕</div>
+                    <div class="pd-cell" style="background: #fcc2d7"></div>
+                    <div class="pd-cell" style="background: #fcc2d7"></div>
+                    <div class="pd-cell panda" style="background: #b2f2bb">🐼</div>
+                    <div class="pd-cell" style="background: #b2f2bb"></div>
+                  </div>
+                </div>
+              </div>
             </div>
           </article>
         </div>
@@ -221,6 +309,5 @@
         </div>
       </section>
     </main>
-    <script src="/shop-preview.js" defer></script>
   </body>
 </html>

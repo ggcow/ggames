@@ -283,8 +283,7 @@ Pour valider un rendu sans compte, sans partie et sans backend :
 5. Pousser une branche : le staging déploie la page sur `https://ggames-staging.pages.dev/<sujet>-preview`
    (Cloudflare Pages redirige `.html` vers l'URL sans extension).
 6. Une page d'aperçu ne va pas en production : la retirer avant la fusion, sauf demande explicite.
-   Garder les animations compatibles avec `prefers-reduced-motion` ; si le réglage fige l'aperçu, ajouter un
-   bouton explicite qui pose une classe sur `<html>` pour rejouer l'animation.
+   Garder les animations compatibles avec `prefers-reduced-motion`.
 
 ## Conventions de code
 
