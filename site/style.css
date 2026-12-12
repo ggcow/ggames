@@ -556,6 +556,87 @@ input[type="range"] {
     0 0 0 5px rgba(255, 255, 255, 0.12);
 }
 
+/* Cadres achetés : permanents autour de l'avatar, sur toutes les pages. */
+.frame-wood {
+  box-shadow:
+    inset 0 -3px 0 rgba(0, 0, 0, 0.18),
+    0 0 0 3px #a86b35,
+    0 0 0 6px #5a3a1b;
+}
+.frame-gold {
+  box-shadow:
+    inset 0 -3px 0 rgba(0, 0, 0, 0.18),
+    0 0 0 3px var(--yellow),
+    0 0 0 6px #b8860b,
+    0 0 14px rgba(255, 212, 59, 0.55);
+}
+.frame-neon {
+  box-shadow:
+    inset 0 -3px 0 rgba(0, 0, 0, 0.18),
+    0 0 0 3px var(--cyan),
+    0 0 0 6px rgba(59, 201, 219, 0.25),
+    0 0 18px rgba(59, 201, 219, 0.8);
+  animation: frame-neon 1.8s ease-in-out infinite;
+}
+@keyframes frame-neon {
+  50% {
+    box-shadow:
+      inset 0 -3px 0 rgba(0, 0, 0, 0.18),
+      0 0 0 3px var(--cyan),
+      0 0 0 6px rgba(59, 201, 219, 0.35),
+      0 0 26px rgba(59, 201, 219, 1);
+  }
+}
+.frame-diamond {
+  box-shadow:
+    inset 0 -3px 0 rgba(0, 0, 0, 0.18),
+    0 0 0 2px rgba(220, 250, 255, 0.9),
+    0 0 18px 6px rgba(90, 210, 255, 0.55);
+  animation: frame-diamond 2.6s ease-in-out infinite;
+}
+@keyframes frame-diamond {
+  50% {
+    box-shadow:
+      inset 0 -3px 0 rgba(0, 0, 0, 0.18),
+      0 0 0 2px rgba(235, 253, 255, 1),
+      0 0 26px 10px rgba(120, 230, 255, 0.7);
+  }
+}
+
+/* Aperçu du magasin : page de test, sans compte ni achat. */
+.preview-balance {
+  justify-content: center;
+}
+.preview-showcase {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px 8px 8px;
+}
+.preview-avatar {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.preview-avatar figcaption {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+}
+.preview-note {
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 4px 0 var(--surface-edge);
+  color: var(--muted);
+  font-weight: 700;
+  text-align: center;
+}
+
 /* ---------- Connexion et accueil ---------- */
 
 .login-top {
@@ -2608,6 +2689,8 @@ input[type="range"] {
   .modal-box,
   .reaction-bubble,
   .fx-halo,
+  .frame-neon,
+  .frame-diamond,
   .bq-pot.revealed .bq-slot.front .bq-flower,
   .bq-pot.shake,
   .pd-cell.shake,
