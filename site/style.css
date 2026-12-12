@@ -652,6 +652,44 @@ input[type="range"] {
 .preview-motion-button {
   align-self: center;
 }
+.preview-skins {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.preview-skin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow:
+    0 4px 0 var(--surface-edge),
+    inset 0 1px 0 var(--line);
+}
+.skin-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface-edge);
+  overflow: hidden;
+}
+.skin-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.skin-head .btn {
+  flex: none;
+}
+.preview-fioles.board {
+  gap: 6px;
+  padding: 4px 0;
+}
 
 /* ---------- Connexion et accueil ---------- */
 
