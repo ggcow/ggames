@@ -1,4 +1,4 @@
-// Effet WebGL 1 : halo animé et éclats, chargé seulement au premier usage.
+// Effet WebGL 1 : halo animé, chargé seulement au premier usage.
 // Toute erreur de contexte ou de compilation lève, et l'overlay retombe sur Canvas puis DOM.
 
 import type { MountedVictoryEffect, VictoryEffect, VictoryEffectContext } from './effect.ts';
@@ -8,17 +8,18 @@ const DURATION_MS = 3600;
 const VERTEX = 'attribute vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }';
 
 const FRAGMENT = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 uniform float uTime;
 uniform vec2 uSize;
 void main() {
   vec2 uv = gl_FragCoord.xy / uSize;
   vec2 centered = uv - 0.5;
   float glow = smoothstep(0.55, 0.0, length(centered)) * (0.55 + 0.45 * sin(uTime * 2.5));
-  float cell = fract(sin(dot(floor(uv * 48.0), vec2(12.9898, 78.233))) * 43758.5453);
-  float spark = step(0.986, cell) * (0.5 + 0.5 * sin(uTime * 4.0 + cell * 20.0));
-  vec3 color = mix(vec3(0.12, 0.42, 0.95), vec3(0.62, 0.95, 1.0), spark);
-  gl_FragColor = vec4(color, clamp(glow * 0.5 + spark * 0.4, 0.0, 0.9));
+  gl_FragColor = vec4(0.35, 0.72, 1.0, glow * 0.5);
 }
 `;
 
