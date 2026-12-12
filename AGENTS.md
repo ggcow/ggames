@@ -271,6 +271,20 @@ Erreurs attendues : valeurs `Result` renvoyées par le Durable Object, convertie
 Aucune modification de la plateforme ne doit être nécessaire. Si elle l'est, c'est que l'interface
 `GameDefinition` ou `ClientGame` doit évoluer : la faire évoluer proprement, pour tous les jeux.
 
+## Pages d'aperçu statique
+
+Pour valider un rendu sans compte, sans partie et sans backend :
+
+1. Créer `site/<sujet>-preview.html` ; `scripts/build.ts` le copie dans `dist/`.
+2. Réutiliser `/style.css` et les classes du site (`#app`, `.topbar`, `.section`, `.list-row`, `.avatar`, `.chip`, `.btn`).
+   Aucun appel API, aucune donnée de joueur, aucun achat réel.
+3. Ajouter le viewport mobile, `<meta name="robots" content="noindex">` et un lien retour vers `/`.
+4. Vérifier en 375 px dans Chrome avec l'émulation mobile. `npm run check` doit passer.
+5. Pousser une branche : le staging déploie la page sur `https://ggames-staging.pages.dev/<sujet>-preview`
+   (Cloudflare Pages redirige `.html` vers l'URL sans extension).
+6. Une page d'aperçu ne va pas en production : la retirer avant la fusion, sauf demande explicite.
+   Garder les animations compatibles avec `prefers-reduced-motion`.
+
 ## Conventions de code
 
 - Identifiants en anglais ; commentaires, documentation, messages de commit et textes d'interface en français
