@@ -149,6 +149,8 @@ export function mountPlay(host: HTMLElement, ctx: AppContext, game: ClientGame, 
   let saveQueue: Promise<unknown> = Promise.resolve();
   let lastSavedReplay = '';
   let lastSavedMemo = '';
+  /** Présence des adversaires déjà affichée, pour ne pas reconstruire les aperçus quand elle ne change pas. */
+  let lastRivals = '';
 
   const format = game.formatValue;
   const bestPossible = game.definition.bestPossible(key);
@@ -408,6 +410,11 @@ export function mountPlay(host: HTMLElement, ctx: AppContext, game: ClientGame, 
     reactionButton.hidden = others.length === 0 || recording;
     if (mic) mic.hidden = others.length === 0 && !recording;
     if (others.length === 0) closeReactions?.();
+    // Une diffusion peut porter une présence inchangée (croix posées, synchronisation) : reconstruire les
+    // aperçus ferait clignoter leur grille. On ne reconstruit que si quelque chose de visible a changé.
+    const snapshot = JSON.stringify([...others].sort((a, b) => (a.player < b.player ? -1 : 1)));
+    if (snapshot === lastRivals) return;
+    lastRivals = snapshot;
     replaceChildren(liveHost, renderLiveBoards(others, ctx, gameId));
   };
 

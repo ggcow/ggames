@@ -293,6 +293,16 @@ describe('course rejointe', () => {
     expect(host.querySelector('.pd-cell')).not.toBeNull();
   });
 
+  it('ne reconstruit pas les aperçus quand la présence n’a pas changé', async () => {
+    const host = document.createElement('div');
+    const screen = mountPlay(host, context(vi.fn(), racers(2)), pandasClient, 'c:5');
+    await settle();
+    const board = host.querySelector('.live-board');
+    expect(board).not.toBeNull();
+    screen.onPresenceChanged?.();
+    expect(host.querySelector('.live-board')).toBe(board);
+  });
+
   it('ne propose pas le niveau suivant après une course rejointe, même gagnée', async () => {
     // Niveau 5 déjà gagné en course : ouverts 1, 2, 3 et le 5, que la fin du 4 rejoint ne doit pas proposer.
     const records = { 'c:5': [{ player: me.id, value: 0, run: 'r5' }] };
