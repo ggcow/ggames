@@ -142,7 +142,10 @@ export function mountPlay(host: HTMLElement, ctx: AppContext, game: ClientGame, 
   let unmountGame: Unmount | null = null;
   let started = Date.now();
   let pending: { replay: string; value: number; memo: string } | null = null;
-  /** Course rejointe sur un niveau que sa propre progression n'ouvre pas : fixé au chargement de la partie. */
+  /**
+   * Course rejointe sur un niveau que sa propre progression n'ouvre pas : fixé au chargement de la partie. La
+   * partie en cours s'enregistre quand même ; seul le niveau suivant n'est pas proposé après.
+   */
   let joined = false;
   let saveTimer: ReturnType<typeof setTimeout> | null = null;
   /** Écritures de la partie en cours, sérialisées pour qu'un enregistrement ne double jamais la partie finie. */
@@ -420,7 +423,7 @@ export function mountPlay(host: HTMLElement, ctx: AppContext, game: ClientGame, 
       clearTimeout(saveTimer);
       saveTimer = null;
     }
-    if (!pending || joined || (pending.replay === lastSavedReplay && pending.memo === lastSavedMemo)) return;
+    if (!pending || (pending.replay === lastSavedReplay && pending.memo === lastSavedMemo)) return;
     const { replay, memo } = pending;
     lastSavedReplay = replay;
     lastSavedMemo = memo;
@@ -434,7 +437,7 @@ export function mountPlay(host: HTMLElement, ctx: AppContext, game: ClientGame, 
   };
 
   const scheduleSave = () => {
-    if (joined || saveTimer) return;
+    if (saveTimer) return;
     saveTimer = setTimeout(() => {
       saveTimer = null;
       saveNow();
@@ -629,7 +632,7 @@ export function mountPlay(host: HTMLElement, ctx: AppContext, game: ClientGame, 
           boardHost,
         );
         renderLive();
-        start(saved && (saved.replay !== '' || saved.memo !== '') && !joined ? saved : null);
+        start(saved && (saved.replay !== '' || saved.memo !== '') ? saved : null);
         const startedAt = Date.now();
         void api
           .raceVoices(gameId, key)

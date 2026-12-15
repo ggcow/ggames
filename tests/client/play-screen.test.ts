@@ -69,7 +69,7 @@ function context(
       requests.push({ method: init.method ?? 'GET', path, body: init.body as string | null });
       if (path === '/api/games/pandas') return new Response(JSON.stringify(game));
       if (path === '/api/games/pandas/runs') return new Response(JSON.stringify(won));
-      if (path === '/api/games/pandas/saves/c%3A1') {
+      if (path.startsWith('/api/games/pandas/saves/')) {
         if (init.method === 'PUT') return new Response(JSON.stringify(JSON.parse(init.body as string)));
         if (init.method === 'DELETE') return new Response(JSON.stringify(true));
         return new Response(JSON.stringify(saved));
@@ -321,6 +321,28 @@ describe('course rejointe', () => {
     expect(document.querySelector('.modal h2')?.textContent).toBe(PLATFORM_STRINGS.fr.lost);
     const buttons = [...document.querySelectorAll<HTMLButtonElement>('.modal-buttons button')];
     expect(buttons.map((button) => button.textContent)).toEqual(['← Retour']);
+  });
+
+  it('enregistre croix et pandas d’une course rejointe, comme toute partie en cours', async () => {
+    const host = document.createElement('div');
+    const requests: RequestLog[] = [];
+    const screen = mountPlay(host, context(vi.fn(), racers(1), state, null, requests), pandasClient, 'c:5');
+    await settle();
+    const first = pandasSolution(pandasLevel(5))[0];
+    if (first === undefined) throw new Error('solution attendue');
+    const markCell = firstMiss(pandasLevel(5));
+    host.querySelectorAll<HTMLButtonElement>('.pd-cell')[markCell]?.click();
+    attemptAll(host, [first]);
+    screen.dispose?.();
+    await vi.waitFor(() =>
+      expect(requests.some((request) => request.method === 'PUT' && request.path.endsWith('/saves/c%3A5'))).toBe(true),
+    );
+    const put = requests.find((request) => request.method === 'PUT' && request.path.endsWith('/saves/c%3A5'));
+    expect(JSON.parse(put?.body ?? 'null')).toEqual({
+      durationMs: expect.any(Number),
+      replay: encodePandas([first]),
+      memo: String(markCell),
+    });
   });
 
   it('refuse une course de Pandas déjà à quatre joueurs', async () => {

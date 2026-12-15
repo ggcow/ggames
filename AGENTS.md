@@ -109,10 +109,10 @@ porte les deux (`Jouons ensemble · 一起玩`), et 一起玩 seul sous l'icône
   blocage du joueur avec l'état du jeu (`GameState.lockedUntil`). La case du niveau montre un sablier et les
   minutes qui restent, puis se rouvre d'elle-même ; la fin de partie ne propose pas Rejouer, mais le niveau
   suivant s'il est ouvert ; on ne peut pas non plus y rejoindre une course.
-- Partie en cours : quitter un niveau conserve son replay côté serveur, une partie par joueur et par niveau ;
-  rouvrir le niveau reprend le plateau exact, temps déjà passé compris. Une partie finie efface cette sauvegarde,
-  Recommencer la remplace par le départ, et une course rejointe n'est pas conservée. Quitter en cours ne crée
-  plus de partie abandonnée.
+- Partie en cours : quitter un niveau conserve son replay côté serveur, une partie par joueur et par niveau,
+  course rejointe comprise ; rouvrir le niveau reprend le plateau exact, temps déjà passé compris. Une partie
+  finie efface cette sauvegarde, Recommencer la remplace par le départ. Quitter en cours ne crée plus de partie
+  abandonnée.
 - Temps réel : on voit qui est en ligne, sur quel niveau, et son plateau en direct. La liste En ligne se met à
   jour d'elle-même, sans recharger la page : le client redemande régulièrement la présence et rouvre une connexion
   devenue muette. Dans la liste En ligne, un joueur en partie porte « Rejoindre » et une aura qui pulse : le
