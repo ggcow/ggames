@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.52](https://github.com/ggcow/ggames/compare/v0.5.51...v0.5.52) (2026-12-15)
+
+### Corrections
+
+* **client:** enregistrer la partie en cours d'une course rejointe ([17a2788](https://github.com/ggcow/ggames/commit/17a27881dccaa993ee5b742a6d0afc6a0c70d5b4))
+* **client:** ne pas reconstruire les aperçus quand la présence ne change pas ([e0d33c5](https://github.com/ggcow/ggames/commit/e0d33c5301b3792b575008e87ade3b8f0b6a6b43))
+
 ## [0.5.51](https://github.com/ggcow/ggames/compare/v0.5.50...v0.5.51) (2026-12-12)
 
 ### Corrections
