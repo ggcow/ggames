@@ -21,17 +21,29 @@ export function startLevel(key: string): Level | null {
 
 /* ---------- Actions ---------- */
 
-/** Une action : toucher une case (elle passe à l'état suivant) ou annuler le dernier toucher. */
-export type NonogramAction = { type: 'tap'; cell: number } | { type: 'undo' };
+/**
+ * Une action : toucher une case (elle passe à l'état suivant), la marquer d'une croix (clic droit) ou annuler la
+ * dernière action.
+ */
+export type NonogramAction = { type: 'tap'; cell: number } | { type: 'cross'; cell: number } | { type: 'undo' };
 
-/** Encodage : numéro de la case en décimal, `u` pour annuler, actions séparées par un point. Ex. "3.42.u.7". */
+/**
+ * Encodage : numéro de la case en décimal pour un toucher, `x` puis le numéro pour une croix, `u` pour annuler ;
+ * actions séparées par un point. Ex. "3.x42.u.7".
+ */
 export const encodeActions = (actions: readonly NonogramAction[]): string =>
-  actions.map((action) => (action.type === 'undo' ? 'u' : String(action.cell))).join('.');
+  actions
+    .map((action) => (action.type === 'undo' ? 'u' : action.type === 'cross' ? `x${action.cell}` : String(action.cell)))
+    .join('.');
 
 export function decodeActions(replay: string): NonogramAction[] | null {
   if (replay === '') return [];
-  if (!/^(u|\d+)(\.(u|\d+))*$/.test(replay)) return null;
-  return replay.split('.').map((part) => (part === 'u' ? { type: 'undo' } : { type: 'tap', cell: Number(part) }));
+  if (!/^(u|x\d+|\d+)(\.(u|x\d+|\d+))*$/.test(replay)) return null;
+  return replay.split('.').map((part) => {
+    if (part === 'u') return { type: 'undo' };
+    if (part.startsWith('x')) return { type: 'cross', cell: Number(part.slice(1)) };
+    return { type: 'tap', cell: Number(part) };
+  });
 }
 
 /**
@@ -50,7 +62,7 @@ export function playActions(level: Level, actions: readonly NonogramAction[]): C
     } else {
       if (action.cell < 0 || action.cell >= cells.length) return null;
       history.push([...cells]);
-      cells[action.cell] = nextCell(cells[action.cell] ?? 0);
+      cells[action.cell] = action.type === 'tap' ? nextCell(cells[action.cell] ?? 0) : cells[action.cell] === 2 ? 0 : 2;
     }
     states.push([...cells]);
   }

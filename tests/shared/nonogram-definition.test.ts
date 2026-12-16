@@ -47,6 +47,21 @@ describe('actions et replays', () => {
     expect(playActions(level, [{ type: 'tap', cell: -1 }])).toBeNull();
     expect(playActions(level, [{ type: 'tap', cell: 25 }])).toBeNull();
   });
+
+  it('encode et rejoue les croix du clic droit', () => {
+    const actions: NonogramAction[] = [
+      { type: 'tap', cell: 0 },
+      { type: 'cross', cell: 0 },
+      { type: 'cross', cell: 0 },
+    ];
+    expect(encodeActions(actions)).toBe('0.x0.x0');
+    expect(decodeActions('0.x0.x0')).toEqual(actions);
+    expect(decodeActions('x')).toBeNull();
+    expect(decodeActions('x3.a')).toBeNull();
+    const states = playActions(level, actions);
+    expect(states).toEqual([START, [1, ...START.slice(1)], [2, ...START.slice(1)], START]);
+    expect(playActions(level, [{ type: 'cross', cell: 25 }])).toBeNull();
+  });
 });
 
 describe('définition', () => {

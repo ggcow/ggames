@@ -29,6 +29,8 @@ export interface BoardOptions {
   strings?: NonogramStrings;
   /** Appelé au toucher d'une case. */
   onTap?: (cell: number) => void;
+  /** Appelé au clic droit d'une case : y met une croix (ou l'enlève). */
+  onCross?: (cell: number) => void;
 }
 
 /** Côté d'une case selon la taille de la grille et la place disponible : la grille et ses indices tiennent en largeur. */
@@ -60,7 +62,7 @@ function renderCell(level: Level, cell: number, cells: readonly Cell[], options:
   if ((col + 1) % 5 === 0 && col < level.size - 1) classes.push('block-right');
   if ((row + 1) % 5 === 0 && row < level.size - 1) classes.push('block-bottom');
   const content = state === 2 ? '✕' : '';
-  const { strings, onTap } = options;
+  const { strings, onTap, onCross } = options;
   if (!strings || !onTap) {
     return h('div', { class: classes.join(' ') }, content);
   }
@@ -71,7 +73,17 @@ function renderCell(level: Level, cell: number, cells: readonly Cell[], options:
       class: classes.join(' '),
       type: 'button',
       attrs: { 'aria-label': label, 'data-cell': String(cell) },
-      on: { click: () => onTap(cell) },
+      on: {
+        click: () => onTap(cell),
+        ...(onCross
+          ? {
+              contextmenu: (event: MouseEvent) => {
+                event.preventDefault();
+                onCross(cell);
+              },
+            }
+          : {}),
+      },
     },
     content,
   );

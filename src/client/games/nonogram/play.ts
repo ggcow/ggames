@@ -68,6 +68,7 @@ export function mountNonogramPlay(host: HTMLElement, options: NonogramPlayOption
       width: (host.clientWidth || window.innerWidth) - 16,
       strings,
       onTap: tap,
+      onCross: cross,
     });
     boardHost.classList.toggle('solved', solved);
   };
@@ -75,11 +76,12 @@ export function mountNonogramPlay(host: HTMLElement, options: NonogramPlayOption
   // Pas de score : seule la réussite compte.
   const report = () => options.onProgress({ state: liveState(level, cells), value: 0, replay: encodeActions(actions) });
 
-  const tap = (cell: number) => {
+  /** Applique le nouvel état d'une case, l'ajoute au replay et termine la partie si la grille est résolue. */
+  const apply = (cell: number, next: Cell, action: NonogramAction) => {
     if (finished || cell < 0 || cell >= cells.length) return;
     history.push([...cells]);
-    cells[cell] = nextCell(cells[cell] ?? 0);
-    actions.push({ type: 'tap', cell });
+    cells[cell] = next;
+    actions.push(action);
     const won = isSolved(level, cells);
     if (won) {
       finished = true;
@@ -88,6 +90,17 @@ export function mountNonogramPlay(host: HTMLElement, options: NonogramPlayOption
     render();
     report();
     if (won) options.onWin(encodeActions(actions));
+  };
+
+  const tap = (cell: number) => {
+    if (finished || cell < 0 || cell >= cells.length) return;
+    apply(cell, nextCell(cells[cell] ?? 0), { type: 'tap', cell });
+  };
+
+  /** Clic droit : met une croix (ou l'enlève) ; sur une case noire, la croix remplace le noir. */
+  const cross = (cell: number) => {
+    if (finished || cell < 0 || cell >= cells.length) return;
+    apply(cell, cells[cell] === 2 ? 0 : 2, { type: 'cross', cell });
   };
 
   const undoLast = () => {

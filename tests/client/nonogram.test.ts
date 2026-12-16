@@ -134,6 +134,29 @@ describe('partie', () => {
     expect(host.querySelector('.counter')).toBeNull();
   });
 
+  it('met une croix au clic droit, l’enlève au clic droit suivant et remplace une case noire', () => {
+    const { host, onProgress } = mount();
+    const rightClick = () => {
+      const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+      cells(host)[black]?.dispatchEvent(event);
+      return event;
+    };
+    const event = rightClick();
+    expect(event.defaultPrevented).toBe(true);
+    expect(cells(host)[black]?.classList.contains('ng-crossed')).toBe(true);
+    expect(onProgress).toHaveBeenLastCalledWith({
+      state: liveState(level, Object.assign(emptyCells(level), { [black]: 2 })),
+      value: 0,
+      replay: encodeActions([{ type: 'cross', cell: black }]),
+    });
+    rightClick();
+    expect(cells(host)[black]?.classList.contains('ng-empty')).toBe(true);
+    cells(host)[black]?.click();
+    expect(cells(host)[black]?.classList.contains('ng-black')).toBe(true);
+    rightClick();
+    expect(cells(host)[black]?.classList.contains('ng-crossed')).toBe(true);
+  });
+
   it('annule le dernier coup', () => {
     const { host, onProgress } = mount();
     cells(host)[black]?.click();
