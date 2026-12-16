@@ -68,7 +68,7 @@ aussi l'ajouter à l'écran d'accueil pour jouer en plein écran.
 | 🐼 Pandas      | Un panda par ligne, par colonne et par bosquet, sans que deux pandas se touchent | 160 niveaux, 1 vie, sans score |
 | 🚗 Parking     | Faire glisser les véhicules pour libérer la sortie de la voiture rouge           | 100 niveaux                    |
 | 🔪 Couteaux    | Lancer des couteaux dans une planète qui tourne, sans toucher ceux déjà plantés  | 20 niveaux, 3 vies             |
-| 🧩 Nonogrammes | Noircir les cases d'après les nombres de chaque ligne et de chaque colonne       | 120 niveaux                    |
+| 🧩 Nonogrammes | Noircir les cases d'après les nombres de chaque ligne et de chaque colonne       | 120 niveaux, sans score        |
 
 ## Fonctionnement technique
 

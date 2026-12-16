@@ -159,9 +159,9 @@ porte les deux (`Jouons ensemble · 一起玩`), et 一起玩 seul sous l'icône
   colonne), avec une campagne de 120 niveaux (six pages de 20, une taille de grille de 5 × 5 à 10 × 10 par page),
   chaque motif ayant une solution unique vérifiée par le solveur. Un toucher fait tourner une case : vide, noire,
   croisée, vide. La grille est gagnée quand les cases noircies sont exactement celles du motif ; les croix sont
-  libres. Le score est le nombre de touchers restants, Annuler en retire un, Recommencer repart de zéro ; le
-  meilleur score possible est le nombre de cases noires. Pas de défaite ni de blocage. L'aperçu d'un autre joueur
-  montre ses cases noires et croisées, et son score à côté de son nom.
+  libres. Pas de score : ni compteur de coups, ni 💎, ni record, ni classement par score ; Annuler retire le
+  dernier toucher et Recommencer repart de zéro. Pas de défaite ni de blocage. L'aperçu d'un autre joueur montre
+  ses cases noires et croisées.
 
 ## Contraintes à ne jamais casser
 

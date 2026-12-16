@@ -2,7 +2,6 @@
 // à vide. La grille est gagnée quand les cases noircies sont exactement celles du motif. Les touchers et les
 // annulations forment le replay envoyé au serveur.
 
-import { countMoves } from '../../../shared/games/moves.ts';
 import {
   decodeActions,
   encodeActions,
@@ -18,7 +17,7 @@ import {
   nextCell,
 } from '../../../shared/games/nonogram/rules.ts';
 import { h } from '../../platform/dom.ts';
-import { frameBadge, frameButton, mountPuzzleFrame } from '../puzzle-frame.ts';
+import { frameButton, mountPuzzleFrame } from '../puzzle-frame.ts';
 import { renderBoard } from './board.ts';
 import type { NonogramStrings } from './strings.ts';
 
@@ -57,14 +56,12 @@ export function mountNonogramPlay(host: HTMLElement, options: NonogramPlayOption
     }
   }
 
-  const counter = frameBadge();
   const restart = frameButton(strings.restart, () => reset());
   const undo = frameButton(strings.undo, () => undoLast());
-  const boardHost = mountPuzzleFrame(host, { badge: counter, buttons: [restart, undo] });
+  const boardHost = mountPuzzleFrame(host, { buttons: [restart, undo] });
   host.append(h('p', { class: 'ng-hint' }, strings.hint));
 
   const render = () => {
-    counter.textContent = strings.moves(countMoves(actions));
     undo.disabled = history.length === 0 || finished;
     restart.disabled = finished;
     renderBoard(boardHost, level, cells, {
@@ -75,8 +72,8 @@ export function mountNonogramPlay(host: HTMLElement, options: NonogramPlayOption
     boardHost.classList.toggle('solved', solved);
   };
 
-  const report = () =>
-    options.onProgress({ state: liveState(level, cells), value: countMoves(actions), replay: encodeActions(actions) });
+  // Pas de score : seule la réussite compte.
+  const report = () => options.onProgress({ state: liveState(level, cells), value: 0, replay: encodeActions(actions) });
 
   const tap = (cell: number) => {
     if (finished || cell < 0 || cell >= cells.length) return;

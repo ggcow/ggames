@@ -2,7 +2,6 @@
 
 import { campaignCompareKeys, campaignIsUnlocked, parseCampaignKey } from '../campaign.ts';
 import type { GameDefinition, ReplayOutcome } from '../game.ts';
-import { countMoves } from '../moves.ts';
 import { LEVELS } from './levels.ts';
 import { type Cell, emptyCells, isSolved, LEVEL_COUNT, type Level, nextCell, parseLevel } from './rules.ts';
 
@@ -62,7 +61,6 @@ export function playActions(level: Level, actions: readonly NonogramAction[]): C
 
 export const nonogram: GameDefinition = {
   id: NONOGRAM_ID,
-  // Le score est le nombre de touchers restants : moins on en fait, mieux c'est.
   scoreOrder: 'asc',
   isValidKey: (key) => parseCampaignKey(key, LEVEL_COUNT) !== null,
   compareKeys: (a, b) => campaignCompareKeys(a, b, LEVEL_COUNT),
@@ -77,11 +75,8 @@ export const nonogram: GameDefinition = {
     const firstSolved = states.findIndex((cells) => isSolved(level, cells));
     // Une partie s'arrête dès que la grille est résolue : aucune action après.
     if (firstSolved !== -1 && firstSolved !== states.length - 1) return null;
-    return { finished: firstSolved !== -1, value: countMoves(actions) };
+    return { finished: firstSolved !== -1, value: 0 };
   },
-  // Chaque case noire demande au moins un toucher, et la noircir directement en demande exactement un.
-  bestPossible(key) {
-    const level = startLevel(key);
-    return level ? level.solution.filter(Boolean).length : null;
-  },
+  // Pas de score : seule la réussite compte.
+  bestPossible: () => null,
 };

@@ -589,7 +589,7 @@ describe('Nonogram', () => {
     const actions = nonogramWin(1);
     const first = actions[0];
     if (!first) throw new Error('toucher attendu');
-    // Un toucher annulé ne compte pas dans le score.
+    // Un toucher annulé quitte le chemin final, sans poids dans le score (le jeu n'en a pas).
     const withUndo = encodeNonogram([first, { type: 'undo' }, ...actions]);
     const { status, body } = await submitNonogram(me.token, {
       key: 'c:1',
@@ -598,7 +598,7 @@ describe('Nonogram', () => {
       replay: withUndo,
     });
     expect(status).toBe(200);
-    expect(body.run).toMatchObject({ key: 'c:1', status: 'won', value: actions.length, player: me.player.id });
+    expect(body.run).toMatchObject({ key: 'c:1', status: 'won', value: 0, player: me.player.id });
     const games = await call<GameSummary[]>('/api/games', { token: me.token });
     expect(games.body.find((game) => game.id === 'nonogram')).toMatchObject({ players: 1, runs: 1 });
   });

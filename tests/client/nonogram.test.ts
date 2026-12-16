@@ -11,7 +11,6 @@ import {
   decodeActions,
   encodeActions,
   type NonogramAction,
-  nonogram,
   playActions,
 } from '../../src/shared/games/nonogram/definition.ts';
 import { emptyCells, LEVEL_COUNT, liveState, parseLiveState } from '../../src/shared/games/nonogram/rules.ts';
@@ -46,18 +45,15 @@ const mount = () => {
 };
 
 describe('jeu', () => {
-  it('suit la campagne commune, avec le nombre de coups pour score', () => {
+  it('suit la campagne commune, sans score : ni diamant ni record sur les cases', () => {
     expect(nonogramClient.definition.id).toBe('nonogram');
     expect(nonogramClient.icon).toEqual({ kind: 'emoji', emoji: '🧩' });
     expect(nonogramClient.name).toEqual({ fr: 'Nonogrammes', zh: '数织' });
-    expect(nonogramClient.formatValue?.(1, 'fr')).toBe('1 coup');
-    expect(nonogramClient.formatValue?.(3, 'fr')).toBe('3 coups');
-    expect(nonogramClient.formatValue?.(3, 'zh')).toBe('3 步');
-    const best = nonogram.bestPossible('c:1') ?? 0;
+    expect(nonogramClient.formatValue).toBeNull();
     const v = view({
       records: {
-        'c:1': [{ player: ME, value: best, run: 'r1' }],
-        'c:2': [{ player: ME, value: best + 2, run: 'r2' }],
+        'c:1': [{ player: ME, value: 0, run: 'r1' }],
+        'c:2': [{ player: ME, value: 3, run: 'r2' }],
       },
     });
     expect(nonogramClient.levelProgress(v, ME)).toEqual({ current: 3, unlocked: 3, total: LEVEL_COUNT });
@@ -65,9 +61,9 @@ describe('jeu', () => {
       key: 'c:1',
       label: '1',
       status: 'done',
-      perfect: true,
-      holders: [{ player: ME, name: 'Moi' }],
-      recordPerfect: true,
+      perfect: false,
+      holders: [],
+      recordPerfect: false,
     });
     expect(nonogramClient.levelTile(2, v)).toMatchObject({ status: 'done', perfect: false });
     expect(nonogramClient.levelTile(3, v).status).toBe('open');
@@ -109,7 +105,7 @@ describe('partie', () => {
       value: 0,
       replay: '',
     });
-    expect(host.querySelector('.counter')?.textContent).toBe('0 coups');
+    expect(host.querySelector('.counter')).toBeNull();
     expect([...host.querySelectorAll('.controls button')].map((button) => button.textContent)).toEqual([
       fr.restart,
       fr.undo,
@@ -117,7 +113,7 @@ describe('partie', () => {
     expect(host.querySelector<HTMLButtonElement>('.controls button:last-child')?.disabled).toBe(true);
   });
 
-  it('fait tourner une case au toucher et compte chaque coup', () => {
+  it('fait tourner une case au toucher, sans score', () => {
     const { host, onProgress } = mount();
     const target = cells(host)[black];
     target?.click();
@@ -125,20 +121,20 @@ describe('partie', () => {
     expect(cells(host)[black]?.getAttribute('aria-label')).toBe('Ligne 1, colonne 1, noire');
     expect(onProgress).toHaveBeenLastCalledWith({
       state: liveState(level, Object.assign(emptyCells(level), { [black]: 1 })),
-      value: 1,
+      value: 0,
       replay: String(black),
     });
     cells(host)[black]?.click();
     expect(cells(host)[black]?.classList.contains('ng-crossed')).toBe(true);
     expect(cells(host)[black]?.textContent).toBe('✕');
     expect(cells(host)[black]?.getAttribute('aria-label')).toBe('Ligne 1, colonne 1, croisée');
-    expect(host.querySelector('.counter')?.textContent).toBe('2 coups');
+    expect(host.querySelector('.counter')).toBeNull();
     cells(host)[black]?.click();
     expect(cells(host)[black]?.classList.contains('ng-empty')).toBe(true);
-    expect(host.querySelector('.counter')?.textContent).toBe('3 coups');
+    expect(host.querySelector('.counter')).toBeNull();
   });
 
-  it('annule le dernier coup et le retire du score', () => {
+  it('annule le dernier coup', () => {
     const { host, onProgress } = mount();
     cells(host)[black]?.click();
     cells(host)[black]?.click();
@@ -146,10 +142,9 @@ describe('partie', () => {
     expect(undo?.disabled).toBe(false);
     undo?.click();
     expect(cells(host)[black]?.classList.contains('ng-black')).toBe(true);
-    expect(host.querySelector('.counter')?.textContent).toBe('1 coup');
     expect(onProgress).toHaveBeenLastCalledWith({
       state: liveState(level, Object.assign(emptyCells(level), { [black]: 1 })),
-      value: 1,
+      value: 0,
       replay: encodeActions([{ type: 'tap', cell: black }, { type: 'tap', cell: black }, { type: 'undo' }]),
     });
   });
@@ -169,7 +164,7 @@ describe('partie', () => {
     const { host, onProgress } = mount();
     cells(host)[black]?.click();
     host.querySelector<HTMLButtonElement>('.controls button:first-child')?.click();
-    expect(host.querySelector('.counter')?.textContent).toBe('0 coups');
+    expect(host.querySelector('.counter')).toBeNull();
     expect(cells(host)[black]?.classList.contains('ng-empty')).toBe(true);
     expect(onProgress).toHaveBeenLastCalledWith({
       state: liveState(level, emptyCells(level)),
@@ -190,18 +185,14 @@ describe('partie', () => {
       onWin: vi.fn(),
     });
     expect(cells(host)[black]?.classList.contains('ng-black')).toBe(true);
-    expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 1, replay }));
+    expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 0, replay }));
     expect(host.querySelector<HTMLButtonElement>('.controls button:last-child')?.disabled).toBe(false);
     unmount();
   });
 });
 
 describe('aperçu et replay', () => {
-  it('montre les cases de l’autre joueur et son score', () => {
-    const actions: NonogramAction[] = [
-      { type: 'tap', cell: black },
-      { type: 'tap', cell: black },
-    ];
+  it('montre les cases de l’autre joueur, sans score', () => {
     const state = liveState(level, Object.assign(emptyCells(level), { [black]: 2 }));
     const live = parseLiveState(state);
     expect(live).not.toBeNull();
@@ -210,11 +201,12 @@ describe('aperçu et replay', () => {
     expect(mini.querySelectorAll('.ng-crossed')).toHaveLength(1);
     expect(nonogramClient.renderLiveState(state)).not.toBeNull();
     expect(nonogramClient.renderLiveState('x')).toBeNull();
-    expect(nonogramClient.liveTag(state, actions.length, 'fr')).toBe('2 coups');
-    expect(nonogramClient.liveStatus(state, 0)).toBe('start');
-    expect(nonogramClient.liveStatus(state, 2)).toBe('far');
-    expect(nonogramClient.liveStatus('x', 2)).toBeNull();
-    expect(nonogramStatus(0)).toBe('start');
+    expect(nonogramClient.liveTag(state, 2, 'fr')).toBeNull();
+    expect(nonogramClient.liveStatus(liveState(level, emptyCells(level)), 0)).toBe('start');
+    expect(nonogramClient.liveStatus(state, 0)).toBe('far');
+    expect(nonogramClient.liveStatus('x', 0)).toBeNull();
+    expect(nonogramStatus({ size: 5, cells: emptyCells(level) })).toBe('start');
+    expect(nonogramStatus(live ?? { size: 5, cells: [] })).toBe('far');
   });
 
   it('rejoue le chemin final sans les coups annulés', () => {
@@ -227,16 +219,15 @@ describe('aperçu et replay', () => {
       ...nonogramWin(1).slice(1),
     ];
     const host = document.createElement('div');
-    const stop = mountNonogramReplay(host, level, encodeActions(actions), fr);
+    const stop = mountNonogramReplay(host, level, encodeActions(actions));
     const slider = host.querySelector<HTMLInputElement>('input[type="range"]');
     const finalIndex = solution.length;
     expect(slider?.max).toBe(String(finalIndex));
-    expect(host.querySelector('.counter')?.textContent).toBe(`0 coups / ${finalIndex}`);
+    expect(host.querySelector('.counter')).toBeNull();
     if (slider) {
       slider.value = String(finalIndex);
       slider.dispatchEvent(new Event('input'));
     }
-    expect(host.querySelector('.counter')?.textContent).toBe(`${finalIndex} coups / ${finalIndex}`);
     const rendered = [...host.querySelectorAll('.ng-cell')];
     expect(rendered.filter((cell) => cell.classList.contains('ng-black'))).toHaveLength(solution.length);
     expect(rendered[white]?.classList.contains('ng-black')).toBe(false);

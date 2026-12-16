@@ -2118,7 +2118,7 @@ input[type="range"] {
   flex-direction: row;
   align-items: center;
   justify-content: flex-end;
-  gap: 2px;
+  gap: 0.45em;
   padding-right: 4px;
 }
 .ng-number {

@@ -76,11 +76,11 @@ describe('définition', () => {
     expect(nonogram.isUnlocked('c:1', new Set())).toBe(true);
   });
 
-  it('reconnaît une victoire avec le score de ses touchers, et le meilleur score possible', () => {
+  it('reconnaît une victoire, sans score ni meilleur score possible', () => {
     expect(solution.length).toBeGreaterThan(0);
-    expect(nonogram.replay('c:1', nonogramWinReplay(1))).toEqual({ finished: true, value: solution.length });
-    expect(nonogram.bestPossible('c:1')).toBe(solution.length);
-    expect(nonogram.bestPossible('c:120')).toBe(nonogramSolution(nonogramLevel(120)).length);
+    expect(nonogram.replay('c:1', nonogramWinReplay(1))).toEqual({ finished: true, value: 0 });
+    expect(nonogram.bestPossible('c:1')).toBeNull();
+    expect(nonogram.bestPossible('c:120')).toBeNull();
     expect(nonogram.bestPossible('c:0')).toBeNull();
   });
 
@@ -88,19 +88,16 @@ describe('définition', () => {
     const white = level.solution.findIndex((filled) => !filled);
     if (white < 0) throw new Error('case blanche attendue');
     const withCross: NonogramAction[] = [{ type: 'tap', cell: white }, { type: 'tap', cell: white }, ...nonogramWin(1)];
-    expect(nonogram.replay('c:1', encodeActions(withCross))).toEqual({
-      finished: true,
-      value: solution.length + 2,
-    });
+    expect(nonogram.replay('c:1', encodeActions(withCross))).toEqual({ finished: true, value: 0 });
     expect(nonogram.replay('c:1', encodeActions([...nonogramWin(1), { type: 'tap', cell: white }]))).toBeNull();
     expect(nonogram.replay('c:1', encodeActions([...nonogramWin(1), { type: 'undo' }]))).toBeNull();
   });
 
-  it('compte les coups annulés hors du score et refuse une partie pas finie ou impossible', () => {
+  it('accepte une partie pas finie, et refuse une partie impossible', () => {
     const black = solution[0];
     if (black === undefined) throw new Error('case noire attendue');
     const partial = encodeActions([{ type: 'tap', cell: black }, { type: 'tap', cell: black }, { type: 'undo' }]);
-    expect(nonogram.replay('c:1', partial)).toEqual({ finished: false, value: 1 });
+    expect(nonogram.replay('c:1', partial)).toEqual({ finished: false, value: 0 });
     expect(nonogram.replay('c:1', 'u')).toBeNull();
     expect(nonogram.replay('c:1', '999')).toBeNull();
     expect(nonogram.replay('c:1', 'zz')).toBeNull();
@@ -112,10 +109,7 @@ describe('définition', () => {
     const actions: NonogramAction[] = nonogramSolution(level)
       .reverse()
       .map((cell) => ({ type: 'tap', cell }));
-    expect(nonogram.replay('c:1', encodeActions(actions))).toEqual({
-      finished: true,
-      value: solution.length,
-    });
+    expect(nonogram.replay('c:1', encodeActions(actions))).toEqual({ finished: true, value: 0 });
   });
 
   it('l’état final correspond bien à la solution', () => {

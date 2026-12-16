@@ -5,28 +5,20 @@ import { decodeActions, playActions } from '../../../shared/games/nonogram/defin
 import { emptyCells, type Level } from '../../../shared/games/nonogram/rules.ts';
 import { h, replaceChildren } from '../../platform/dom.ts';
 import { renderBoard } from './board.ts';
-import type { NonogramStrings } from './strings.ts';
 
 const STEP_MS = 500;
 
-export function mountNonogramReplay(
-  host: HTMLElement,
-  level: Level,
-  replay: string,
-  strings: NonogramStrings,
-): () => void {
+export function mountNonogramReplay(host: HTMLElement, level: Level, replay: string): () => void {
   const actions = keptMoves(decodeActions(replay) ?? []);
   const states = playActions(level, actions) ?? [emptyCells(level)];
   let index = 0;
   let timer: ReturnType<typeof setInterval> | null = null;
 
   const boardHost = h('div', { class: 'board-host' });
-  const counter = h('span', { class: 'counter' });
   const slider = h('input', { type: 'range', attrs: { min: '0', max: String(states.length - 1), value: '0' } });
   const playButton = h('button', { class: 'btn primary' });
 
   const render = () => {
-    counter.textContent = `${strings.moves(index)} / ${states.length - 1}`;
     slider.value = String(index);
     playButton.textContent = timer ? '⏸' : '▶';
     renderBoard(boardHost, level, states[index] ?? emptyCells(level), {
@@ -66,7 +58,6 @@ export function mountNonogramReplay(
 
   replaceChildren(
     host,
-    h('div', { class: 'counter-row' }, counter),
     h('div', { class: 'table' }, boardHost),
     slider,
     h(

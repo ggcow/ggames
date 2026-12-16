@@ -19,7 +19,8 @@ export const nonogramClient: ClientGame = {
   icon: { kind: 'emoji', emoji: '🧩' },
   ...campaignMethods(
     (level, lang) => NONOGRAM_STRINGS[lang].level(level),
-    (value, lang) => NONOGRAM_STRINGS[lang].moves(value),
+    // Seule la réussite compte : ni score, ni classement par score, ni record.
+    null,
     nonogram,
     LEVEL_COUNT,
   ),
@@ -31,8 +32,9 @@ export const nonogramClient: ClientGame = {
     return live ? renderMiniBoard(live) : null;
   },
 
-  liveStatus(state, value) {
-    return parseLiveState(state) ? nonogramStatus(value) : null;
+  liveStatus(state) {
+    const live = parseLiveState(state);
+    return live ? nonogramStatus(live) : null;
   },
 
   mountPlay(host, ctx) {
@@ -53,6 +55,6 @@ export const nonogramClient: ClientGame = {
   mountReplay(host, ctx) {
     const level = startLevel(ctx.key);
     if (!level) return () => undefined;
-    return mountNonogramReplay(host, level, ctx.replay, NONOGRAM_STRINGS[ctx.lang]);
+    return mountNonogramReplay(host, level, ctx.replay);
   },
 };
