@@ -2083,6 +2083,127 @@ input[type="range"] {
   font-weight: 600;
 }
 
+/* ---------- Plateau (nonogrammes) ---------- */
+
+/* Grille de --n cases de côté --cs, précédée de la colonne des indices. */
+.ng-board {
+  display: grid;
+  grid-template-columns: calc(var(--cs) * 2.4) repeat(var(--n), var(--cs));
+  align-items: center;
+  width: max-content;
+  margin: 0 auto;
+  padding: 4px;
+  border-radius: 10px;
+  background: #f8f9fa;
+  box-shadow: 0 0 0 2px var(--ng-edge);
+  --ng-edge: #1b1340;
+}
+.ng-clue {
+  display: flex;
+  color: var(--ng-edge);
+  font-size: clamp(9px, calc(var(--cs) * 0.32), 14px);
+  font-weight: 900;
+  line-height: 1;
+}
+.ng-col-clue {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  align-self: stretch;
+  gap: 2px;
+  min-height: calc(var(--cs) * 1.2);
+  padding: 0 1px 3px;
+}
+.ng-row-clue {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  padding-right: 4px;
+}
+.ng-number {
+  font-variant-numeric: tabular-nums;
+}
+.ng-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cs);
+  height: var(--cs);
+  padding: 0;
+  border: 0.5px solid rgba(27, 19, 64, 0.25);
+  border-radius: 0;
+  background: #fff;
+  color: var(--ng-edge);
+  font-size: calc(var(--cs) * 0.5);
+  font-weight: 900;
+  line-height: 1;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button.ng-cell {
+  appearance: none;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ng-cell.ng-black {
+  border-color: var(--ng-edge);
+  background: var(--ng-edge);
+}
+.ng-cell.ng-crossed {
+  color: rgba(27, 19, 64, 0.55);
+}
+.ng-cell.block-right {
+  border-right: 2px solid var(--ng-edge);
+}
+.ng-cell.block-bottom {
+  border-bottom: 2px solid var(--ng-edge);
+}
+.ng-hint {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.board-host.solved .ng-board {
+  animation: ng-solved 0.6s ease-out;
+}
+@keyframes ng-solved {
+  50% {
+    box-shadow:
+      0 0 0 2px var(--ng-edge),
+      0 0 18px 6px var(--green);
+  }
+}
+.ng-mini {
+  --ng-edge: #1b1340;
+}
+.ng-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  width: 100%;
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--ng-edge);
+}
+.ng-mini-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border: 0.5px solid rgba(27, 19, 64, 0.2);
+  background: #fff;
+  color: rgba(27, 19, 64, 0.55);
+  font-size: 6px;
+  font-weight: 900;
+  line-height: 1;
+}
+.ng-mini-cell.ng-black {
+  background: var(--ng-edge);
+}
+
 /* ---------- Plateau (parking) ---------- */
 
 /*
@@ -2611,7 +2732,8 @@ input[type="range"] {
   .bq-pot.revealed .bq-slot.front .bq-flower,
   .bq-pot.shake,
   .pd-cell.shake,
-  .board-host.solved .pd-grid {
+  .board-host.solved .pd-grid,
+  .board-host.solved .ng-board {
     animation: none;
   }
   :root {

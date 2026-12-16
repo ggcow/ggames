@@ -155,6 +155,13 @@ porte les deux (`Jouons ensemble · 一起玩`), et 一起玩 seul sous l'icône
   est le pas de chaque lancer : le serveur en déduit où chaque couteau s'est planté. L'aperçu d'un autre joueur
   montre sa planète et ses couteaux plantés, ses vies à côté de son nom, et « Impasse » quand la place libre ne
   suffit plus aux couteaux qui restent.
+- Sixième jeu : **Nonogrammes** (noircir les cases d'une grille d'après les nombres de chaque ligne et de chaque
+  colonne), avec une campagne de 120 niveaux (six pages de 20, une taille de grille de 5 × 5 à 10 × 10 par page),
+  chaque motif ayant une solution unique vérifiée par le solveur. Un toucher fait tourner une case : vide, noire,
+  croisée, vide. La grille est gagnée quand les cases noircies sont exactement celles du motif ; les croix sont
+  libres. Le score est le nombre de touchers restants, Annuler en retire un, Recommencer repart de zéro ; le
+  meilleur score possible est le nombre de cases noires. Pas de défaite ni de blocage. L'aperçu d'un autre joueur
+  montre ses cases noires et croisées, et son score à côté de son nom.
 
 ## Contraintes à ne jamais casser
 
@@ -192,6 +199,8 @@ src/
                            distance voulue de la sortie) et leur meilleur score
       couteaux/            règles (rotation de la planète en entiers, lancers), replays, niveaux enregistrés et
                            leur générateur (vérifie qu'une partie sans rebond existe)
+      nonogram/            règles (indices, cases vides/noires/croisées), solveur des motifs à solution unique,
+                           replays, niveaux enregistrés et leur générateur
   worker/                  serveur Cloudflare
     index.ts               routeur HTTP -> Durable Object
     http.ts                réponses JSON, lecture du corps, jeton
@@ -312,7 +321,8 @@ Aucune modification de la plateforme ne doit être nécessaire. Si elle l'est, c
   ```
 
   Types : `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `build`, `ci`, `chore`, `style`.
-  Portées : `platform`, `worker`, `client`, `shared`, `fioles`, `bouquets`, `pandas`, `parking`, `couteaux`, `ci`,
+  Portées : `platform`, `worker`, `client`, `shared`, `fioles`, `bouquets`, `pandas`, `parking`, `couteaux`,
+  `nonogram`, `ci`,
   `deps`, `release`.
 - Un commit = un changement cohérent qui passe `npm run check`. Pas de commit « wip » ni « fix typo » isolé
   d'un changement qu'il corrige.

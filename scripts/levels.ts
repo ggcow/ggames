@@ -8,6 +8,8 @@ import { MAX_LEVEL } from '../src/shared/games/campaign.ts';
 import { generateLevels as couteaux } from '../src/shared/games/couteaux/generate.ts';
 import { LEVEL_COUNT as COUTEAUX_LEVELS } from '../src/shared/games/couteaux/rules.ts';
 import { generateLevels as fioles } from '../src/shared/games/fioles/generate.ts';
+import { generateLevels as nonogram } from '../src/shared/games/nonogram/generate.ts';
+import { LEVEL_COUNT as NONOGRAM_LEVELS } from '../src/shared/games/nonogram/rules.ts';
 import { generateLevels as parking } from '../src/shared/games/parking/generate.ts';
 
 /**
@@ -22,6 +24,7 @@ const GENERATORS: Record<string, { generate: Generate; count: number }> = {
   bouquets: { generate: bouquets, count: MAX_LEVEL },
   parking: { generate: parking, count: MAX_LEVEL },
   couteaux: { generate: couteaux, count: COUTEAUX_LEVELS },
+  nonogram: { generate: nonogram, count: NONOGRAM_LEVELS },
 };
 
 const game = process.argv[2] ?? '';

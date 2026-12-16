@@ -5,6 +5,7 @@ import { campaignKey } from '../../src/shared/games/campaign.ts';
 import { encodeThrows } from '../../src/shared/games/couteaux/definition.ts';
 import { encodeActions, type FiolesAction } from '../../src/shared/games/fioles/definition.ts';
 import { type Board, cloneBoard, pour } from '../../src/shared/games/fioles/rules.ts';
+import { encodeActions as encodeNonogram } from '../../src/shared/games/nonogram/definition.ts';
 import { encodeActions as encodePandas } from '../../src/shared/games/pandas/definition.ts';
 import { encodeActions as encodeParking } from '../../src/shared/games/parking/definition.ts';
 import type {
@@ -20,6 +21,7 @@ import type { World } from '../../src/worker/platform/world.ts';
 import { bouquetsWin } from '../support/bouquets.ts';
 import { couteauxLoss, couteauxWin, couteauxWinWithMiss } from '../support/couteaux.ts';
 import { fiolesLevel, solve } from '../support/fioles-solver.ts';
+import { nonogramWin } from '../support/nonogram.ts';
 import { pandasWin, pandasWinReplay } from '../support/pandas.ts';
 import { parkingWin } from '../support/parking.ts';
 import { call, newPlayer } from './support.ts';
@@ -62,6 +64,7 @@ describe('jeux', () => {
       { id: 'pandas', players: 0, runs: 0, lastPlayed: null },
       { id: 'parking', players: 0, runs: 0, lastPlayed: null },
       { id: 'couteaux', players: 0, runs: 0, lastPlayed: null },
+      { id: 'nonogram', players: 0, runs: 0, lastPlayed: null },
     ]);
   });
 
@@ -574,6 +577,71 @@ describe('Pandas', () => {
     const state = await call<GameState>('/api/games/fioles', { token });
     expect(state.body.lockedUntil).toEqual({});
     expect((await submit(token, { key: 'c:1', status: 'won', durationMs: 1, replay: WIN_1 })).status).toBe(200);
+  });
+});
+
+describe('Nonogram', () => {
+  const submitNonogram = (token: string, body: unknown) =>
+    call<SubmitRunResponse>('/api/games/nonogram/runs', { token, body });
+
+  it('enregistre une victoire avec le nombre de touchers recalculé par le serveur', async () => {
+    const me = await newPlayer();
+    const actions = nonogramWin(1);
+    const first = actions[0];
+    if (!first) throw new Error('toucher attendu');
+    // Un toucher annulé ne compte pas dans le score.
+    const withUndo = encodeNonogram([first, { type: 'undo' }, ...actions]);
+    const { status, body } = await submitNonogram(me.token, {
+      key: 'c:1',
+      status: 'won',
+      durationMs: 5000,
+      replay: withUndo,
+    });
+    expect(status).toBe(200);
+    expect(body.run).toMatchObject({ key: 'c:1', status: 'won', value: actions.length, player: me.player.id });
+    const games = await call<GameSummary[]>('/api/games', { token: me.token });
+    expect(games.body.find((game) => game.id === 'nonogram')).toMatchObject({ players: 1, runs: 1 });
+  });
+
+  it('refuse une victoire incomplète ou un replay impossible', async () => {
+    const { token } = await newPlayer();
+    const actions = nonogramWin(1);
+    expect(
+      (
+        await submitNonogram(token, {
+          key: 'c:1',
+          status: 'won',
+          durationMs: 1,
+          replay: encodeNonogram(actions.slice(0, 1)),
+        })
+      ).status,
+    ).toBe(400);
+    expect((await submitNonogram(token, { key: 'c:1', status: 'abandoned', durationMs: 1, replay: 'u' })).status).toBe(
+      400,
+    );
+    expect(
+      (await submitNonogram(token, { key: 'c:1', status: 'abandoned', durationMs: 1, replay: '999' })).status,
+    ).toBe(400);
+    expect((await submitNonogram(token, { key: 'c:1', status: 'abandoned', durationMs: 1, replay: 'a' })).status).toBe(
+      400,
+    );
+  });
+
+  it('refuse un niveau hors de la campagne ou pas encore débloqué', async () => {
+    const { token } = await newPlayer();
+    expect((await submitNonogram(token, { key: 'c:121', status: 'abandoned', durationMs: 1, replay: '' })).status).toBe(
+      400,
+    );
+    expect(
+      (
+        await submitNonogram(token, {
+          key: 'c:2',
+          status: 'won',
+          durationMs: 1,
+          replay: encodeNonogram(nonogramWin(2)),
+        })
+      ).status,
+    ).toBe(403);
   });
 });
 

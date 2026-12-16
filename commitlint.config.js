@@ -19,6 +19,7 @@ export default {
         'pandas',
         'parking',
         'couteaux',
+        'nonogram',
         'ci',
         'deps',
         'release',
