@@ -2161,11 +2161,13 @@ button.ng-cell {
   border-bottom: 2px solid var(--ng-edge);
 }
 .ng-hint {
-  margin: 0;
+  max-width: 32em;
+  margin: 0 auto;
   text-align: center;
   color: var(--muted);
   font-size: 13px;
   font-weight: 600;
+  line-height: 1.4;
 }
 .board-host.solved .ng-board {
   animation: ng-solved 0.6s ease-out;

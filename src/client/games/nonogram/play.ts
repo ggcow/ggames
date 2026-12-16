@@ -59,7 +59,7 @@ export function mountNonogramPlay(host: HTMLElement, options: NonogramPlayOption
   const restart = frameButton(strings.restart, () => reset());
   const undo = frameButton(strings.undo, () => undoLast());
   const boardHost = mountPuzzleFrame(host, { buttons: [restart, undo] });
-  host.append(h('p', { class: 'ng-hint' }, strings.hint));
+  host.append(h('p', { class: 'ng-hint' }, strings.hint, h('br'), strings.hintClue));
 
   const render = () => {
     undo.disabled = history.length === 0 || finished;
