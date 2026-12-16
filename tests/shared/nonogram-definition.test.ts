@@ -67,11 +67,16 @@ describe('actions et replays', () => {
 describe('définition', () => {
   it('donne la grille de chaque niveau de la campagne', () => {
     expect(levelOf(1)?.size).toBe(5);
-    expect(levelOf(21)?.size).toBe(6);
-    expect(levelOf(41)?.size).toBe(7);
-    expect(levelOf(61)?.size).toBe(8);
-    expect(levelOf(81)?.size).toBe(9);
-    expect(levelOf(101)?.size).toBe(10);
+    expect(levelOf(8)?.size).toBe(5);
+    expect(levelOf(9)?.size).toBe(6);
+    expect(levelOf(19)?.size).toBe(6);
+    expect(levelOf(20)?.size).toBe(7);
+    expect(levelOf(34)?.size).toBe(7);
+    expect(levelOf(35)?.size).toBe(8);
+    expect(levelOf(53)?.size).toBe(8);
+    expect(levelOf(54)?.size).toBe(9);
+    expect(levelOf(78)?.size).toBe(9);
+    expect(levelOf(79)?.size).toBe(10);
     expect(levelOf(LEVEL_COUNT)?.size).toBe(10);
     expect(levelOf(LEVEL_COUNT + 1)).toBeNull();
     expect(startLevel('c:1')).toEqual(levelOf(1));

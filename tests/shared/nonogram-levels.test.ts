@@ -1,17 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { generateLevel, pageSize } from '../../src/shared/games/nonogram/generate.ts';
+import { complexity, generateLevel, levelSize } from '../../src/shared/games/nonogram/generate.ts';
 import { LEVELS } from '../../src/shared/games/nonogram/levels.ts';
 import { countSolutions, LEVEL_COUNT, levelToString, parseLevel } from '../../src/shared/games/nonogram/rules.ts';
 
 describe('campagne', () => {
-  it('agrandit la grille par pages de 20, de 5 à 10 cases de côté', () => {
-    const sizeAt = (level: number) => parseLevel(LEVELS[level - 1] ?? '')?.size;
-    expect([1, 20, 21, 40, 41, 60, 61, 80, 81, 100, 101, 120].map(sizeAt)).toEqual([
+  it('agrandit la grille vite, de 5 à 10 cases de côté', () => {
+    const boundaries = [1, 8, 9, 19, 20, 34, 35, 53, 54, 78, 79, 120];
+    expect(boundaries.map((level) => parseLevel(LEVELS[level - 1] ?? '')?.size)).toEqual([
       5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10,
     ]);
-    expect([1, 20, 21, 40, 41, 60, 61, 80, 81, 100, 101, 120].map(pageSize)).toEqual([
-      5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10,
-    ]);
+    expect(boundaries.map(levelSize)).toEqual([5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10]);
   });
 
   it('enregistre cent vingt grilles valides, distinctes et à solution unique', () => {
@@ -29,5 +27,16 @@ describe('campagne', () => {
     const second = generateLevel(33);
     expect(levelToString(first)).toBe(levelToString(second));
     expect(first).toEqual(second);
+  });
+
+  it('augmente le nombre de suites noires à l’intérieur d’une taille', () => {
+    const first = parseLevel(LEVELS[0] ?? '');
+    const last = parseLevel(LEVELS[7] ?? '');
+    expect(first).not.toBeNull();
+    expect(last).not.toBeNull();
+    if (first && last) expect(complexity(last)).toBeGreaterThan(complexity(first));
+    const tenFirst = parseLevel(LEVELS[78] ?? '');
+    const tenLast = parseLevel(LEVELS[119] ?? '');
+    if (tenFirst && tenLast) expect(complexity(tenLast)).toBeGreaterThan(complexity(tenFirst));
   });
 });

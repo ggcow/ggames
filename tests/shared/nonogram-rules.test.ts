@@ -105,8 +105,10 @@ describe('solutions', () => {
     expect(hasUniqueSolution(pattern)).toBe(true);
     // Une grille vide n'a qu'une solution par ses indices, mais le motif enregistré doit rester valide.
     expect(countSolutions(pattern, 2)).toBe(1);
-    LEVELS_SIZES.forEach((size) => {
-      const level = nonogramLevel(1 + (size - MIN_SIZE) * 20);
+    const starts = [1, 9, 20, 35, 54, 79];
+    starts.forEach((start, index) => {
+      const size = MIN_SIZE + index;
+      const level = nonogramLevel(start);
       expect(level.size).toBe(size);
       expect(hasUniqueSolution(level), `taille ${size}`).toBe(true);
     });
@@ -114,8 +116,6 @@ describe('solutions', () => {
     expect(LEVEL_COUNT).toBe(120);
   });
 });
-
-const LEVELS_SIZES = Array.from({ length: MAX_SIZE - MIN_SIZE + 1 }, (_, index) => MIN_SIZE + index);
 
 describe('état diffusé', () => {
   it('écrit et relit les cases, et refuse un état illisible', () => {

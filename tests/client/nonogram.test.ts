@@ -22,6 +22,7 @@ const fr = NONOGRAM_STRINGS.fr;
 const level = nonogramLevel(1);
 const solution = nonogramSolution(level);
 const black = solution[0] ?? 0;
+const blackCell = `Ligne ${Math.floor(black / level.size) + 1}, colonne ${(black % level.size) + 1}`;
 
 function view(overrides: Partial<GameState> = {}): GameView {
   const state: GameState = {
@@ -118,7 +119,7 @@ describe('partie', () => {
     const target = cells(host)[black];
     target?.click();
     expect(cells(host)[black]?.classList.contains('ng-black')).toBe(true);
-    expect(cells(host)[black]?.getAttribute('aria-label')).toBe('Ligne 1, colonne 1, noire');
+    expect(cells(host)[black]?.getAttribute('aria-label')).toBe(`${blackCell}, noire`);
     expect(onProgress).toHaveBeenLastCalledWith({
       state: liveState(level, Object.assign(emptyCells(level), { [black]: 1 })),
       value: 0,
@@ -127,7 +128,7 @@ describe('partie', () => {
     cells(host)[black]?.click();
     expect(cells(host)[black]?.classList.contains('ng-crossed')).toBe(true);
     expect(cells(host)[black]?.textContent).toBe('✕');
-    expect(cells(host)[black]?.getAttribute('aria-label')).toBe('Ligne 1, colonne 1, croisée');
+    expect(cells(host)[black]?.getAttribute('aria-label')).toBe(`${blackCell}, croisée`);
     expect(host.querySelector('.counter')).toBeNull();
     cells(host)[black]?.click();
     expect(cells(host)[black]?.classList.contains('ng-empty')).toBe(true);
