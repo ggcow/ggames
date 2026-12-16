@@ -60,6 +60,20 @@ function isBalanced(level: Level): boolean {
   return filled >= Math.ceil(total * 0.2) && filled <= Math.floor(total * 0.8);
 }
 
+/** Vrai si une ligne ou une colonne est entièrement noire : une barre pleine, trop facile et sans intérêt. */
+function hasFullBar(level: Level): boolean {
+  const { size, solution } = level;
+  for (let row = 0; row < size; row++) {
+    if (solution.slice(row * size, (row + 1) * size).every(Boolean)) return true;
+  }
+  for (let col = 0; col < size; col++) {
+    let full = true;
+    for (let row = 0; row < size && full; row++) full = solution[row * size + col] === true;
+    if (full) return true;
+  }
+  return false;
+}
+
 /** Difficulté d'un motif : nombre total de suites noires de ses lignes et de ses colonnes. */
 export const complexity = (level: Level): number => rowClues(level).flat().length + colClues(level).flat().length;
 
@@ -70,7 +84,7 @@ function candidatesFor(size: number, seed: number, avoid: ReadonlySet<string>, c
   const local = new Set<string>();
   for (let draw = 0; draw < MAX_DRAWS && found.length < count; draw++) {
     const level = randomLevel(size, random);
-    if (!isBalanced(level)) continue;
+    if (!isBalanced(level) || hasFullBar(level)) continue;
     const text = levelToString(level);
     if (avoid.has(text) || local.has(text)) continue;
     if (!hasUniqueSolution(level)) continue;

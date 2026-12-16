@@ -12,13 +12,21 @@ describe('campagne', () => {
     expect(boundaries.map(levelSize)).toEqual([5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10]);
   });
 
-  it('enregistre cent vingt grilles valides, distinctes et à solution unique', () => {
+  it('enregistre cent vingt grilles valides, distinctes, sans barre pleine et à solution unique', () => {
     expect(LEVELS).toHaveLength(LEVEL_COUNT);
     expect(new Set(LEVELS).size).toBe(LEVEL_COUNT);
     LEVELS.forEach((text, index) => {
       const level = parseLevel(text);
       expect(level, `niveau ${index + 1}`).not.toBeNull();
-      if (level) expect(countSolutions(level, 2), `niveau ${index + 1}`).toBe(1);
+      if (!level) return;
+      expect(countSolutions(level, 2), `niveau ${index + 1}`).toBe(1);
+      const { size, solution } = level;
+      for (let line = 0; line < size; line++) {
+        const row = solution.slice(line * size, (line + 1) * size);
+        const col = Array.from({ length: size }, (_, rowIndex) => solution[rowIndex * size + line] === true);
+        expect(row.every(Boolean), `ligne ${line + 1} du niveau ${index + 1}`).toBe(false);
+        expect(col.every(Boolean), `colonne ${line + 1} du niveau ${index + 1}`).toBe(false);
+      }
     });
   }, 120_000);
 

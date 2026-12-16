@@ -157,7 +157,8 @@ porte les deux (`Jouons ensemble · 一起玩`), et 一起玩 seul sous l'icône
   suffit plus aux couteaux qui restent.
 - Sixième jeu : **Nonogrammes** (noircir les cases d'une grille d'après les nombres de chaque ligne et de chaque
   colonne), avec une campagne de 120 niveaux (six pages de 20, grilles de 5 × 5 à 10 × 10 dont la taille monte
-  vite puis le nombre de suites noires augmente), chaque motif ayant une solution unique vérifiée par le solveur.
+  vite puis le nombre de suites noires augmente), chaque motif ayant une solution unique vérifiée par le solveur et
+  aucune ligne ni colonne entièrement noire.
   Un toucher fait tourner une case : vide, noire,
   croisée, vide ; sur ordinateur, le clic droit pose une croix (ou l'enlève, ou remplace une case noire). La grille
   est gagnée quand les cases noircies sont exactement celles du motif ; les croix sont libres. Pas de score : ni
