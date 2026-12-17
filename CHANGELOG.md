@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.54](https://github.com/ggcow/ggames/compare/v0.5.53...v0.5.54) (2026-12-17)
+
+### Corrections
+
+* **nonogram:** rendre visibles les contours des cases noires ([d476e30](https://github.com/ggcow/ggames/commit/d476e30e79ea987b5165f8c822c742619fc91432))
+
 ## [0.5.53](https://github.com/ggcow/ggames/compare/v0.5.52...v0.5.53) (2026-12-17)
 
 ### Fonctionnalités
