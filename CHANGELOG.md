@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.53](https://github.com/ggcow/ggames/compare/v0.5.52...v0.5.53) (2026-12-17)
+
+### Fonctionnalités
+
+* **nonogram:** accélérer la campagne et peindre au glissement ([536f5db](https://github.com/ggcow/ggames/commit/536f5dbc443c2d9fe2c960efaa7eefd0cfc6cc74))
+* **nonogram:** accélérer la difficulté de la campagne ([5a9a413](https://github.com/ggcow/ggames/commit/5a9a4133dcf583f4ae835382d004c8f6ce3b9872))
+* **nonogram:** ajouter le jeu des Nonogrammes ([8d41655](https://github.com/ggcow/ggames/commit/8d41655b39cb8281c3c8ee8494c94be909299728))
+* **nonogram:** marquer une croix au clic droit ([9d62e7a](https://github.com/ggcow/ggames/commit/9d62e7a013c0108eecf4dad0c8b075e5d0769dd9))
+
+### Corrections
+
+* **nonogram:** espacer les indices et retirer le score ([6ddfc21](https://github.com/ggcow/ggames/commit/6ddfc211316ead29093a8a070941837015a5516f))
+* **nonogram:** retirer les barres pleines des niveaux ([c0eba8c](https://github.com/ggcow/ggames/commit/c0eba8c05b1d2710f9da432383ffb5c691de14be))
+
 ## [0.5.52](https://github.com/ggcow/ggames/compare/v0.5.51...v0.5.52) (2026-12-15)
 
 ### Corrections
