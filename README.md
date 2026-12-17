@@ -13,8 +13,8 @@ aussi l'ajouter à l'écran d'accueil pour jouer en plein écran.
   d'accueil (ou explique comment faire sur iPhone, depuis WeChat et sur ordinateur) ; il disparaît dans l'appli
   installée.
 - Pour chaque jeu : une grille de niveaux sur des pages de 20 (100 niveaux sur 5 pages ; 160 sur 8 pages pour
-  Pandas, la dernière de grilles 12 × 12 ; 120 sur 6 pages pour Nonogrammes, grilles de 5 × 5 à 10 × 10 de
-  difficulté croissante ; une seule page de 20 pour Couteaux). Chacun avance à son rythme : un niveau se débloque quand tous les
+  Pandas, la dernière de grilles 12 × 12 ; 120 sur 6 pages pour Nonogrammes, grilles de 5 × 5 à 10 × 10 dont
+  la difficulté monte vite ; une seule page de 20 pour Couteaux). Chacun avance à son rythme : un niveau se débloque quand tous les
   précédents sont gagnés ; aux Pandas, les trois premiers niveaux pas encore gagnés sont jouables.
 - Si un ami joue un niveau que tu n'as pas encore débloqué, tu peux le rejoindre et faire la course avec lui
   (trois joueurs au plus, quatre aux Pandas). La victoire compte au classement, mais ta progression reste la tienne : la fin de partie ne propose pas le

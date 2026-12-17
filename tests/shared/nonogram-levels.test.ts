@@ -5,7 +5,7 @@ import { countSolutions, LEVEL_COUNT, levelToString, parseLevel } from '../../sr
 
 describe('campagne', () => {
   it('agrandit la grille vite, de 5 à 10 cases de côté', () => {
-    const boundaries = [1, 8, 9, 19, 20, 34, 35, 53, 54, 78, 79, 120];
+    const boundaries = [1, 4, 5, 10, 11, 18, 19, 28, 29, 42, 43, 120];
     expect(boundaries.map((level) => parseLevel(LEVELS[level - 1] ?? '')?.size)).toEqual([
       5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10,
     ]);
@@ -39,11 +39,11 @@ describe('campagne', () => {
 
   it('augmente le nombre de suites noires à l’intérieur d’une taille', () => {
     const first = parseLevel(LEVELS[0] ?? '');
-    const last = parseLevel(LEVELS[7] ?? '');
+    const last = parseLevel(LEVELS[3] ?? '');
     expect(first).not.toBeNull();
     expect(last).not.toBeNull();
     if (first && last) expect(complexity(last)).toBeGreaterThan(complexity(first));
-    const tenFirst = parseLevel(LEVELS[78] ?? '');
+    const tenFirst = parseLevel(LEVELS[42] ?? '');
     const tenLast = parseLevel(LEVELS[119] ?? '');
     if (tenFirst && tenLast) expect(complexity(tenLast)).toBeGreaterThan(complexity(tenFirst));
   });

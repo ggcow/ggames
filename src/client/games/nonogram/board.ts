@@ -27,8 +27,8 @@ export interface BoardOptions {
   width: number;
   /** Textes des cases pour les lecteurs d'écran ; sans eux, la grille n'est pas touchable. */
   strings?: NonogramStrings;
-  /** Appelé au toucher d'une case. */
-  onTap?: (cell: number) => void;
+  /** Appelé au toucher d'une case, avec l'événement de clic du navigateur. */
+  onTap?: (cell: number, event?: MouseEvent) => void;
   /** Appelé au clic droit d'une case : y met une croix (ou l'enlève). */
   onCross?: (cell: number) => void;
 }
@@ -74,7 +74,7 @@ function renderCell(level: Level, cell: number, cells: readonly Cell[], options:
       type: 'button',
       attrs: { 'aria-label': label, 'data-cell': String(cell) },
       on: {
-        click: () => onTap(cell),
+        click: (event: MouseEvent) => onTap(cell, event),
         ...(onCross
           ? {
               contextmenu: (event: MouseEvent) => {

@@ -22,7 +22,7 @@ export const MAX_DRAWS = 3000;
 export const CANDIDATES = 24;
 
 /** Dernier niveau de chaque taille de grille, de 5 × 5 à 10 × 10 : les tailles montent vite. */
-const SIZE_ENDS = [8, 19, 34, 53, 78, LEVEL_COUNT] as const;
+const SIZE_ENDS = [4, 10, 18, 28, 42, LEVEL_COUNT] as const;
 
 /** Côté de la grille du niveau `level`. */
 export function levelSize(level: number): number {
@@ -111,7 +111,7 @@ export function generateLevel(level: number, avoid?: ReadonlySet<string>): Level
   const size = levelSize(level);
   const candidates = candidatesFor(size, level, avoid ?? new Set(), CANDIDATES);
   candidates.sort((a, b) => complexity(a) - complexity(b) || levelToString(a).localeCompare(levelToString(b)));
-  const index = Math.round((0.15 + 0.8 * sizeProgress(level)) * (CANDIDATES - 1));
+  const index = Math.round((0.3 + 0.7 * sizeProgress(level)) * (CANDIDATES - 1));
   return candidates[Math.max(0, Math.min(CANDIDATES - 1, index))] as Level;
 }
 

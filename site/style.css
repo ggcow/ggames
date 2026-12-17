@@ -2138,7 +2138,7 @@ input[type="range"] {
   font-size: calc(var(--cs) * 0.5);
   font-weight: 900;
   line-height: 1;
-  touch-action: manipulation;
+  touch-action: none;
   -webkit-tap-highlight-color: transparent;
 }
 button.ng-cell {

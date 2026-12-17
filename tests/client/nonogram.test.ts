@@ -158,6 +158,61 @@ describe('partie', () => {
     expect(cells(host)[black]?.classList.contains('ng-crossed')).toBe(true);
   });
 
+  it('peint toutes les cases parcourues en glissant, sans double toucher au clic final', () => {
+    const { host, onProgress } = mount();
+    const whiteCells = level.solution.flatMap((filled, cell) => (filled ? [] : [cell]));
+    const passed = whiteCells.slice(0, 3);
+    vi.spyOn(document, 'elementFromPoint').mockReturnValue(null);
+    const pointer = (type: string, cell: number) => {
+      const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0 });
+      Object.defineProperty(event, 'pointerId', { value: 1 });
+      cells(host)[cell]?.dispatchEvent(event);
+    };
+    pointer('pointerdown', passed[0] ?? 0);
+    pointer('pointermove', passed[1] ?? 0);
+    pointer('pointermove', passed[2] ?? 0);
+    pointer('pointerup', passed[2] ?? 0);
+    for (const cell of passed) expect(cells(host)[cell]?.classList.contains('ng-black')).toBe(true);
+    const clickEvent = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 });
+    cells(host)[passed[0] ?? 0]?.dispatchEvent(clickEvent);
+    expect(cells(host)[passed[0] ?? 0]?.classList.contains('ng-black')).toBe(true);
+    expect(onProgress).toHaveBeenLastCalledWith({
+      state: liveState(
+        level,
+        Object.assign(emptyCells(level), { [passed[0] ?? 0]: 1, [passed[1] ?? 0]: 1, [passed[2] ?? 0]: 1 }),
+      ),
+      value: 0,
+      replay: encodeActions(passed.map((cell) => ({ type: 'tap', cell }))),
+    });
+  });
+
+  it('glisse des croix en partant d’une case noire', () => {
+    const { host, onProgress } = mount();
+    const white = level.solution.indexOf(false);
+    cells(host)[black]?.click();
+    vi.spyOn(document, 'elementFromPoint').mockReturnValue(null);
+    const pointer = (type: string, cell: number) => {
+      const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0 });
+      Object.defineProperty(event, 'pointerId', { value: 2 });
+      cells(host)[cell]?.dispatchEvent(event);
+    };
+    pointer('pointerdown', black);
+    pointer('pointermove', white);
+    pointer('pointerup', white);
+    expect(cells(host)[black]?.classList.contains('ng-crossed')).toBe(true);
+    expect(cells(host)[white]?.classList.contains('ng-crossed')).toBe(true);
+    expect(onProgress).toHaveBeenLastCalledWith({
+      state: liveState(level, Object.assign(emptyCells(level), { [black]: 2, [white]: 2 })),
+      value: 0,
+      replay: encodeActions([
+        { type: 'tap', cell: black },
+        { type: 'tap', cell: black },
+        { type: 'tap', cell: white },
+        { type: 'tap', cell: white },
+      ]),
+    });
+  });
+
   it('annule le dernier coup', () => {
     const { host, onProgress } = mount();
     cells(host)[black]?.click();

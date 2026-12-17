@@ -105,7 +105,7 @@ describe('solutions', () => {
     expect(hasUniqueSolution(pattern)).toBe(true);
     // Une grille vide n'a qu'une solution par ses indices, mais le motif enregistré doit rester valide.
     expect(countSolutions(pattern, 2)).toBe(1);
-    const starts = [1, 9, 20, 35, 54, 79];
+    const starts = [1, 5, 11, 19, 29, 43];
     starts.forEach((start, index) => {
       const size = MIN_SIZE + index;
       const level = nonogramLevel(start);
