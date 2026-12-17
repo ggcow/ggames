@@ -20,6 +20,7 @@ export default {
         'parking',
         'couteaux',
         'nonogram',
+        'trace',
         'ci',
         'deps',
         'release',

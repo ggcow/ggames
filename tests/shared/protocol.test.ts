@@ -202,10 +202,11 @@ describe('messages temps réel', () => {
 });
 
 describe('registre des jeux', () => {
-  it('contient fioles, bouquets, pandas, parking, couteaux et nonogram, et ignore les identifiants inconnus', () => {
-    expect([...GAMES.keys()]).toEqual(['fioles', 'bouquets', 'pandas', 'parking', 'couteaux', 'nonogram']);
+  it('contient les sept jeux, et ignore les identifiants inconnus', () => {
+    expect([...GAMES.keys()]).toEqual(['fioles', 'bouquets', 'pandas', 'parking', 'couteaux', 'nonogram', 'trace']);
     expect(findGame('couteaux')?.id).toBe('couteaux');
     expect(findGame('nonogram')?.id).toBe('nonogram');
+    expect(findGame('trace')?.id).toBe('trace');
     expect(findGame('parking')?.id).toBe('parking');
     expect(findGame('pandas')?.id).toBe('pandas');
     expect(findGame('bouquets')?.id).toBe('bouquets');

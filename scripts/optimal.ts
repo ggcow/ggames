@@ -8,6 +8,8 @@ import { LEVELS as FIOLES_LEVELS } from '../src/shared/games/fioles/levels.ts';
 import { parseBoard } from '../src/shared/games/fioles/rules.ts';
 import { LEVELS as PARKING_LEVELS } from '../src/shared/games/parking/levels.ts';
 import { parseBoard as parseParking, shortestSolution } from '../src/shared/games/parking/rules.ts';
+import { LEVELS as TRACE_LEVELS } from '../src/shared/games/trace/levels.ts';
+import { parseLevel as parseTrace, shortestSolution as solveTrace } from '../src/shared/games/trace/rules.ts';
 
 /** Positions explorées au plus pour un niveau : au-delà, la recherche s'arrête en erreur. */
 const LIMIT = 5_000_000;
@@ -27,6 +29,14 @@ const SOLVERS: Record<string, { levels: readonly string[]; best: (level: string)
       const board = parseParking(level);
       const result = board ? shortestSolution(board, LIMIT) : null;
       return result?.kind === 'solved' ? result.slides.length : null;
+    },
+  },
+  trace: {
+    levels: TRACE_LEVELS,
+    best: (level) => {
+      const board = parseTrace(level);
+      const result = board ? solveTrace(board, undefined, LIMIT) : null;
+      return result?.kind === 'solved' ? result.moves : null;
     },
   },
 };

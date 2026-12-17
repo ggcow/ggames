@@ -2742,3 +2742,124 @@ button.ng-cell {
     --bq-lift: 0s;
   }
 }
+
+/* ---------- Plateau (tracé) ---------- */
+
+/* Grille de --n cases de côté --cs : la trace bleue est continue, les obstacles sont des blocs en retrait. */
+.tr-board {
+  display: grid;
+  grid-template-columns: repeat(var(--n), var(--cs));
+  grid-auto-rows: var(--cs);
+  width: max-content;
+  margin: 0 auto;
+  padding: 6px;
+  border-radius: 10px;
+  background: #1c3764;
+  box-shadow: 0 0 0 2px #0b1738;
+  /* Glisser sur le plateau donne une direction au lieu de faire défiler la page. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  --tr-trail: #0b6cff;
+  --tr-wall: #7184ad;
+}
+.tr-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cs);
+  height: var(--cs);
+  color: #fff;
+  font-size: calc(var(--cs) * 0.58);
+  font-weight: 900;
+  line-height: 1;
+  -webkit-tap-highlight-color: transparent;
+}
+.tr-wall {
+  justify-self: center;
+  align-self: center;
+  width: calc(var(--cs) - 4px);
+  height: calc(var(--cs) - 4px);
+  border-radius: 2px;
+  background: var(--tr-wall);
+  box-shadow: 0 3px 0 rgba(10, 20, 45, 0.55);
+}
+.tr-filled {
+  background: var(--tr-trail);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+}
+.tr-head {
+  font-size: calc(var(--cs) * 0.64);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+}
+.tr-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 54px);
+  grid-template-rows: repeat(2, 44px);
+  gap: 8px;
+  justify-content: center;
+}
+.tr-pad .tr-dir {
+  padding: 0;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+}
+.tr-dir[data-direction="up"] {
+  grid-column: 2;
+  grid-row: 1;
+}
+.tr-dir[data-direction="left"] {
+  grid-column: 1;
+  grid-row: 2;
+}
+.tr-dir[data-direction="down"] {
+  grid-column: 2;
+  grid-row: 2;
+}
+.tr-dir[data-direction="right"] {
+  grid-column: 3;
+  grid-row: 2;
+}
+.tr-hint {
+  max-width: 32em;
+  margin: 0 auto;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.board-host.solved .tr-board {
+  animation: tr-solved 0.6s ease-out;
+}
+@keyframes tr-solved {
+  50% {
+    box-shadow:
+      0 0 0 2px #0b1738,
+      0 0 18px 6px var(--green);
+  }
+}
+.tr-mini {
+  width: 100%;
+}
+.tr-mini-board {
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  grid-auto-rows: auto;
+  width: 100%;
+  padding: 2px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px #0b1738;
+}
+.tr-mini-board .tr-cell {
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+  font-size: 6px;
+}
+.tr-mini-board .tr-wall {
+  width: 70%;
+  height: 70%;
+  box-shadow: none;
+}

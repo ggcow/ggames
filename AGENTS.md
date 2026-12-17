@@ -168,6 +168,15 @@ porte les deux (`Jouons ensemble · 一起玩`), et 一起玩 seul sous l'icône
   compteur de coups, ni 💎, ni record, ni classement par score ; Annuler retire le
   dernier toucher et Recommencer repart de zéro. Pas de défaite ni de blocage. L'aperçu d'un autre joueur montre
   ses cases noires et croisées.
+- Septième jeu : **Tracé** (un trait part de sa case de départ et file dans la direction donnée jusqu'au premier
+  obstacle, mur ou morceau de sa trace), avec une campagne de 100 niveaux de 5 × 5 à 8 × 8 (5 × 5 sur 10 niveaux,
+  6 × 6 sur 25, 7 × 7 sur 30, 8 × 8 sur 35). Chaque niveau est construit à partir d'une trace gagnante : les
+  cases hors de la trace sont des obstacles. Le score est le nombre de directions jouées ; Annuler retire la
+  dernière, Recommencer repart du départ. Flèches du clavier, glissement sur le plateau ou boutons de direction
+  donnent une direction ; une direction bloquée ne change rien. La grille est gagnée quand toutes les cases
+  jouables sont remplies. Pas de défaite ni de blocage. L'aperçu d'un autre joueur montre ses obstacles, sa trace
+  et sa tête, avec « Impasse » dès qu'aucune suite de directions ne peut plus remplir la grille. Le meilleur score
+  possible de chaque niveau est calculé par recherche exhaustive (`optimal.ts`).
 
 ## Contraintes à ne jamais casser
 
@@ -207,6 +216,8 @@ src/
                            leur générateur (vérifie qu'une partie sans rebond existe)
       nonogram/            règles (indices, cases vides/noires/croisées), solveur des motifs à solution unique,
                            replays, niveaux enregistrés et leur générateur
+      trace/               règles (directions, trace, impasse), solveur du meilleur score, replays, niveaux
+                           enregistrés, leur générateur et leur meilleur score
   worker/                  serveur Cloudflare
     index.ts               routeur HTTP -> Durable Object
     http.ts                réponses JSON, lecture du corps, jeton
@@ -328,7 +339,7 @@ Aucune modification de la plateforme ne doit être nécessaire. Si elle l'est, c
 
   Types : `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `build`, `ci`, `chore`, `style`.
   Portées : `platform`, `worker`, `client`, `shared`, `fioles`, `bouquets`, `pandas`, `parking`, `couteaux`,
-  `nonogram`, `ci`,
+  `nonogram`, `trace`, `ci`,
   `deps`, `release`.
 - Un commit = un changement cohérent qui passe `npm run check`. Pas de commit « wip » ni « fix typo » isolé
   d'un changement qu'il corrige.

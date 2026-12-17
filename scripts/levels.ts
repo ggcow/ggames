@@ -11,6 +11,8 @@ import { generateLevels as fioles } from '../src/shared/games/fioles/generate.ts
 import { generateLevels as nonogram } from '../src/shared/games/nonogram/generate.ts';
 import { LEVEL_COUNT as NONOGRAM_LEVELS } from '../src/shared/games/nonogram/rules.ts';
 import { generateLevels as parking } from '../src/shared/games/parking/generate.ts';
+import { generateLevels as trace } from '../src/shared/games/trace/generate.ts';
+import { LEVEL_COUNT as TRACE_LEVELS } from '../src/shared/games/trace/rules.ts';
 
 /**
  * Générateur de chaque jeu : les niveaux 1 à `count`, encodés comme le jeu les relit. `progress` reçoit le
@@ -25,6 +27,7 @@ const GENERATORS: Record<string, { generate: Generate; count: number }> = {
   parking: { generate: parking, count: MAX_LEVEL },
   couteaux: { generate: couteaux, count: COUTEAUX_LEVELS },
   nonogram: { generate: nonogram, count: NONOGRAM_LEVELS },
+  trace: { generate: trace, count: TRACE_LEVELS },
 };
 
 const game = process.argv[2] ?? '';
