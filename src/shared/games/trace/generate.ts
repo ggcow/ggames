@@ -20,7 +20,7 @@ import {
 export const SIZE_ENDS = [10, 35, 65, LEVEL_COUNT] as const;
 
 /** Candidats évalués par niveau : on garde celui dont la solution est la plus proche du niveau visé. */
-export const CANDIDATES = 10;
+export const CANDIDATES = 30;
 
 /** Nombre de tirages de trace par candidat avant d'abandonner. */
 const PATH_ATTEMPTS = 20;
@@ -99,8 +99,8 @@ function randomPath(size: number, random: () => number, target: number): number[
       }
       if (actions.length === 0) return false;
       shuffle(actions, random);
-      // Continuer tout droit garde la trace lisible : c'est le choix favori une fois sur deux.
-      if (direction !== null && random() < 0.55) {
+      // Continuer tout droit garde la trace lisible : c'est le choix favori une fois sur trois.
+      if (direction !== null && random() < 0.3) {
         const index = actions.findIndex((action) => action.direction === direction);
         if (index > 0) {
           const [straight] = actions.splice(index, 1);
@@ -166,8 +166,8 @@ interface Candidate {
 /** Meilleur nombre de directions annoncé pour le niveau `level` : croît avec l'avancement dans la taille. */
 function targetMoves(level: number): number {
   const size = levelSize(level);
-  const base = size === 5 ? 3 : size === 6 ? 5 : size === 7 ? 7 : 9;
-  const span = size === 5 ? 2 : size === 6 ? 3 : size === 7 ? 4 : 5;
+  const base = size === 5 ? 5 : size === 6 ? 8 : size === 7 ? 11 : 15;
+  const span = size === 5 ? 4 : size === 6 ? 6 : size === 7 ? 9 : 13;
   return base + Math.round(span * sizeProgress(level));
 }
 
@@ -178,7 +178,7 @@ function candidatesFor(level: number, avoid: ReadonlySet<string>): Candidate[] {
   const found: Candidate[] = [];
   const local = new Set<string>();
   for (let attempt = 0; attempt < CANDIDATES * 3 && found.length < CANDIDATES; attempt++) {
-    const share = Math.min(0.82, 0.5 + random() * 0.28);
+    const share = Math.min(0.9, 0.5 + random() * 0.4);
     const path = randomPath(size, random, Math.max(size + 2, Math.round(total * share)));
     if (!path) continue;
     const levelValue = levelFromPath(size, path);

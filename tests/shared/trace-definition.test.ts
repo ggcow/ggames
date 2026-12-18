@@ -105,7 +105,7 @@ describe('définition', () => {
     expect(trace.replay('c:1', encodeActions(win.slice(0, -1)))).toEqual({ finished: false, value: win.length - 1 });
     expect(trace.replay('c:1', encodeActions([...win, { type: 'undo' }]))).toBeNull();
     expect(trace.replay('c:1', 'u')).toBeNull();
-    expect(trace.replay('c:1', 'U')).toBeNull();
+    expect(trace.replay('c:1', 'D')).toBeNull();
     expect(trace.replay('c:1', 'zz')).toBeNull();
     expect(trace.replay('x:1', '')).toBeNull();
     expect(trace.replay('c:1', '')).toEqual({ finished: false, value: 0 });

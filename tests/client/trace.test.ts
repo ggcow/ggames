@@ -148,15 +148,15 @@ describe('partie', () => {
   it('ignore une direction bloquée', () => {
     const { host, onProgress } = mount();
     const calls = onProgress.mock.calls.length;
-    directionButton(host, 'up')?.click();
+    directionButton(host, 'down')?.click();
     expect(onProgress).toHaveBeenCalledTimes(calls);
     expect(host.querySelector('.counter')?.textContent).toBe(fr.moves(0));
   });
 
   it('répond aux flèches du clavier et au glissement sur le plateau', () => {
     const keyboard = mount();
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
-    expect(keyboard.onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 1, replay: 'L' }));
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    expect(keyboard.onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 1, replay: 'U' }));
     keyboard.unmount();
 
     const swipe = mount();
@@ -168,24 +168,24 @@ describe('partie', () => {
       table.dispatchEvent(event);
     };
     pointer('pointerdown', 100, 100);
-    pointer('pointerup', 30, 100);
-    expect(swipe.onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 1, replay: 'L' }));
+    pointer('pointerup', 100, 30);
+    expect(swipe.onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 1, replay: 'U' }));
     swipe.unmount();
   });
 
   it('annule la dernière direction et recommence depuis le départ', () => {
     const { host, level, onProgress, unmount } = mount();
-    directionButton(host, 'left')?.click();
+    directionButton(host, 'up')?.click();
     const undo = host.querySelector<HTMLButtonElement>('.controls button:last-child');
     expect(undo?.disabled).toBe(false);
     undo?.click();
     expect(onProgress).toHaveBeenLastCalledWith({
       state: liveState(1, level, initialState(level)),
       value: 0,
-      replay: 'Lu',
+      replay: 'Uu',
     });
     expect(undo?.disabled).toBe(true);
-    directionButton(host, 'left')?.click();
+    directionButton(host, 'up')?.click();
     host.querySelector<HTMLButtonElement>('.controls button:first-child')?.click();
     expect(onProgress).toHaveBeenLastCalledWith({
       state: liveState(1, level, initialState(level)),
@@ -241,18 +241,18 @@ describe('aperçu et replay', () => {
   it("montre la trace de l'autre joueur et signale l'impasse", () => {
     const level = traceLevel(13);
     const start = initialState(level);
+    const down = applyMove(level, start, 'down');
     const left = applyMove(level, start, 'left');
-    const up = applyMove(level, start, 'up');
-    if (!left || !up) throw new Error('coups attendus');
-    const deadState = liveState(13, level, left);
+    if (!down || !left) throw new Error('coups attendus');
+    const deadState = liveState(13, level, down);
     const mini = traceClient.renderLiveState(deadState);
     expect(mini).not.toBeNull();
     expect(mini?.querySelectorAll('.tr-cell')).toHaveLength(36);
-    expect(mini?.querySelectorAll('.tr-filled')).toHaveLength(left.filledCount);
-    expect(mini?.querySelector('.tr-head')?.textContent).toBe('←');
+    expect(mini?.querySelectorAll('.tr-filled')).toHaveLength(down.filledCount);
+    expect(mini?.querySelector('.tr-head')?.textContent).toBe('↓');
     expect(traceClient.liveTag(deadState, 1, 'fr')).toBe('1 direction');
     expect(traceClient.liveStatus(liveState(13, level, start), 0)).toBe('start');
-    expect(traceClient.liveStatus(liveState(13, level, up), 1)).toBe('far');
+    expect(traceClient.liveStatus(liveState(13, level, left), 1)).toBe('far');
     expect(traceClient.liveStatus(deadState, 1)).toBe('stuck');
     const win = traceWin(13);
     const closeStates = playActions(level, win.slice(0, -2));

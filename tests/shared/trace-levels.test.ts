@@ -44,5 +44,8 @@ describe('campagne', () => {
     expect(average(25, 35)).toBeGreaterThan(average(10, 20));
     expect(average(55, 65)).toBeGreaterThan(average(35, 45));
     expect(average(90, 100)).toBeGreaterThan(average(65, 75));
+    expect(OPTIMAL[0]).toBeGreaterThanOrEqual(5);
+    expect(OPTIMAL[60]).toBeGreaterThanOrEqual(19);
+    expect(OPTIMAL[99]).toBeGreaterThanOrEqual(25);
   });
 });

@@ -686,7 +686,7 @@ describe('Tracé', () => {
     expect((await submitTrace(token, { key: 'c:1', status: 'abandoned', durationMs: 1, replay: 'u' })).status).toBe(
       400,
     );
-    expect((await submitTrace(token, { key: 'c:1', status: 'abandoned', durationMs: 1, replay: 'U' })).status).toBe(
+    expect((await submitTrace(token, { key: 'c:1', status: 'abandoned', durationMs: 1, replay: 'D' })).status).toBe(
       400,
     );
     expect((await submitTrace(token, { key: 'c:1', status: 'abandoned', durationMs: 1, replay: 'x' })).status).toBe(
