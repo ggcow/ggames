@@ -82,6 +82,8 @@ porte les deux (`Jouons ensemble · 一起玩`), et 一起玩 seul sous l'icône
 - Écran de partie pensé pour un téléphone : son plateau en grand en bas, au-dessus les aperçus des autres
   joueurs en petit, côte à côte sur deux colonnes (trois aux Pandas quand trois autres joueurs sont là, en
   cartes resserrées) ; à côté du nom, le score ou les vies ; record et compteur de coups en badges compacts.
+- Fenêtres modales : la touche Entrée déclenche le bouton principal, sauf pendant une saisie dans un champ.
+  En fin de partie, Entrée enchaîne donc sur le niveau suivant quand il est proposé, pour tous les jeux.
 - Pendant une course, chaque joueur envoie des réactions rapides (emojis ou phrases courtes traduites) aux
   joueurs du même niveau. Elles ne sont pas conservées et ne concernent que la course en cours.
 - Un salon global est intégré à l'accueil et à la page d'un jeu : on échange des messages texte directement
@@ -174,8 +176,9 @@ porte les deux (`Jouons ensemble · 一起玩`), et 一起玩 seul sous l'icône
   partir de n'importe quelle case : les cases hors de la trace sont des obstacles. Le générateur choisit des
   grilles à solution longue et à embranchements, où plusieurs directions sont possibles à chaque pas. Le score
   est le nombre de directions jouées ; Annuler retire la
-  dernière, Recommencer repart du départ. Flèches du clavier ou glissement sur le plateau donnent une direction,
-  sans boutons à l'écran ; une direction bloquée ne change rien. La grille est gagnée quand toutes les cases
+  dernière, et donner la direction opposée au dernier pas l'annule aussi. Recommencer repart du départ. Flèches
+  du clavier ou glissement sur le plateau donnent une direction, sans boutons à l'écran ; une direction bloquée
+  ne change rien. La grille est gagnée quand toutes les cases
   jouables sont remplies. Pas de défaite ni de blocage, et pas de 💎 : le meilleur score possible n'est pas
   annoncé. L'aperçu d'un autre joueur montre ses obstacles, sa trace et sa tête, avec « Impasse » dès qu'aucune
   suite de directions ne peut plus remplir la grille.

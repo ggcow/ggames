@@ -347,6 +347,26 @@ describe('fenêtres modales', () => {
     closeModals();
     expect(document.querySelectorAll('.modal')).toHaveLength(0);
   });
+
+  it('déclenche le bouton principal avec Entrée, sans gêner la saisie dans un champ', () => {
+    const other = vi.fn();
+    const primary = vi.fn();
+    showModal(
+      [h('input', { attrs: { type: 'text' } })],
+      [
+        { label: 'Autre', action: other },
+        { label: 'Suivant', primary: true, action: primary },
+      ],
+    );
+    const input = document.querySelector<HTMLInputElement>('.modal input');
+    input?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    expect(primary).not.toHaveBeenCalled();
+    expect(other).not.toHaveBeenCalled();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+    expect(primary).toHaveBeenCalledOnce();
+    expect(other).not.toHaveBeenCalled();
+    expect(document.querySelectorAll('.modal')).toHaveLength(0);
+  });
 });
 
 describe("nom de l'appli", () => {

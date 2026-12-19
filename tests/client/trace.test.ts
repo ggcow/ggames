@@ -154,15 +154,19 @@ describe('partie', () => {
   });
 
   it('ignore une direction bloquée', () => {
-    const { host, level, onProgress, unmount } = mount();
-    const first = availableMoves(level, initialState(level))[0];
-    if (!first) throw new Error('coup attendu');
-    press(first);
+    const host = document.createElement('div');
+    const onProgress = vi.fn();
+    const unmount = mountTracePlay(host, {
+      number: 1,
+      level: spiral,
+      strings: fr,
+      onProgress,
+      onWin: vi.fn(),
+    });
     const calls = onProgress.mock.calls.length;
-    const opposite = { up: 'down', down: 'up', left: 'right', right: 'left' } as const;
-    press(opposite[first]);
+    press('down');
     expect(onProgress).toHaveBeenCalledTimes(calls);
-    expect(host.querySelector('.counter')?.textContent).toBe(fr.moves(1));
+    expect(host.querySelector('.counter')?.textContent).toBe(fr.moves(0));
     unmount();
   });
 
@@ -189,6 +193,22 @@ describe('partie', () => {
     pointer('pointerup', 100 + dx, 100 + dy);
     expect(swipe.onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 1, replay }));
     swipe.unmount();
+  });
+
+  it('annule le dernier pas avec la direction opposée', () => {
+    const { host, level, onProgress, unmount } = mount();
+    const first = availableMoves(level, initialState(level))[0];
+    if (!first) throw new Error('coup attendu');
+    const opposite = { up: 'down', down: 'up', left: 'right', right: 'left' } as const;
+    press(first);
+    press(opposite[first]);
+    expect(onProgress).toHaveBeenLastCalledWith({
+      state: liveState(1, level, initialState(level)),
+      value: 0,
+      replay: encodeActions([{ type: 'move', direction: first }, { type: 'undo' }]),
+    });
+    expect(host.querySelector<HTMLButtonElement>('.controls button:last-child')?.disabled).toBe(true);
+    unmount();
   });
 
   it('annule la dernière direction et recommence depuis le départ', () => {

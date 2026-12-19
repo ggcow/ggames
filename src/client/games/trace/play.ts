@@ -36,6 +36,9 @@ const KEY_DIRECTIONS: Record<string, Direction> = {
   ArrowRight: 'right',
 };
 
+/** Direction opposée : la donner après un pas annule ce pas, comme Annuler. */
+const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
+
 /** Distance minimale d'un glissement sur le plateau, en pixels. */
 const SWIPE_MIN = 24;
 
@@ -93,6 +96,10 @@ export function mountTracePlay(host: HTMLElement, options: TracePlayOptions): ()
 
   const move = (direction: Direction) => {
     if (finished) return;
+    if (state.last !== null && OPPOSITE[state.last] === direction) {
+      undoLast();
+      return;
+    }
     const next = applyMove(level, state, direction);
     if (!next) return;
     history.push(state);
