@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.55](https://github.com/ggcow/ggames/compare/v0.5.54...v0.5.55) (2026-12-19)
+
+### Fonctionnalités
+
+* **platform:** valider le bouton principal avec Entrée ([bb09c36](https://github.com/ggcow/ggames/commit/bb09c360ef83bfd08ff08385a6233ca724826b32))
+* **trace:** ajouter le jeu Tracé ([e107bc9](https://github.com/ggcow/ggames/commit/e107bc984ed9708617ae12c03b1bea9ee6e0b540))
+* **trace:** durcir les niveaux de la campagne ([d9e63b5](https://github.com/ggcow/ggames/commit/d9e63b5b364076de96e41e32a4a5da08a3394a3a))
+* **trace:** retirer le diamant et les boutons, durcir la campagne ([a9d8424](https://github.com/ggcow/ggames/commit/a9d842430a9451e309e4291dfdedd1b92960c9e7))
+
+### Corrections
+
+* **trace:** durcir les premiers niveaux et la campagne ([650ccd2](https://github.com/ggcow/ggames/commit/650ccd2ae89b8eed35f3704265b234cdbef6d50d))
+
 ## [0.5.54](https://github.com/ggcow/ggames/compare/v0.5.53...v0.5.54) (2026-12-17)
 
 ### Corrections
