@@ -8,6 +8,7 @@ import { type Board, cloneBoard, pour } from '../../src/shared/games/fioles/rule
 import { encodeActions as encodeNonogram } from '../../src/shared/games/nonogram/definition.ts';
 import { encodeActions as encodePandas } from '../../src/shared/games/pandas/definition.ts';
 import { encodeActions as encodeParking } from '../../src/shared/games/parking/definition.ts';
+import { encodeActions as encodeTrace } from '../../src/shared/games/trace/definition.ts';
 import type {
   GameState,
   GameSummary,
@@ -24,6 +25,7 @@ import { fiolesLevel, solve } from '../support/fioles-solver.ts';
 import { nonogramWin } from '../support/nonogram.ts';
 import { pandasWin, pandasWinReplay } from '../support/pandas.ts';
 import { parkingWin } from '../support/parking.ts';
+import { traceWin } from '../support/trace.ts';
 import { call, newPlayer } from './support.ts';
 
 const solution = (board: Board): FiolesAction[] => {
@@ -65,6 +67,7 @@ describe('jeux', () => {
       { id: 'parking', players: 0, runs: 0, lastPlayed: null },
       { id: 'couteaux', players: 0, runs: 0, lastPlayed: null },
       { id: 'nonogram', players: 0, runs: 0, lastPlayed: null },
+      { id: 'trace', players: 0, runs: 0, lastPlayed: null },
     ]);
   });
 
@@ -639,6 +642,74 @@ describe('Nonogram', () => {
           status: 'won',
           durationMs: 1,
           replay: encodeNonogram(nonogramWin(2)),
+        })
+      ).status,
+    ).toBe(403);
+  });
+});
+
+describe('Tracé', () => {
+  const submitTrace = (token: string, body: unknown) =>
+    call<SubmitRunResponse>('/api/games/trace/runs', { token, body });
+
+  it('enregistre une victoire avec le nombre de directions recalculé par le serveur', async () => {
+    const me = await newPlayer();
+    const actions = traceWin(1);
+    const first = actions[0];
+    if (!first) throw new Error('direction attendue');
+    const withUndo = encodeTrace([first, { type: 'undo' }, ...actions]);
+    const { status, body } = await submitTrace(me.token, {
+      key: 'c:1',
+      status: 'won',
+      durationMs: 5000,
+      replay: withUndo,
+    });
+    expect(status).toBe(200);
+    expect(body.run).toMatchObject({ key: 'c:1', status: 'won', value: actions.length, player: me.player.id });
+    const games = await call<GameSummary[]>('/api/games', { token: me.token });
+    expect(games.body.find((game) => game.id === 'trace')).toMatchObject({ players: 1, runs: 1 });
+  });
+
+  it('refuse une victoire incomplète ou un replay impossible', async () => {
+    const { token } = await newPlayer();
+    const actions = traceWin(1);
+    expect(
+      (
+        await submitTrace(token, {
+          key: 'c:1',
+          status: 'won',
+          durationMs: 1,
+          replay: encodeTrace(actions.slice(0, -1)),
+        })
+      ).status,
+    ).toBe(400);
+    expect((await submitTrace(token, { key: 'c:1', status: 'abandoned', durationMs: 1, replay: 'u' })).status).toBe(
+      400,
+    );
+    const first = actions[0];
+    if (first?.type !== 'move') throw new Error('direction attendue');
+    const opposite = { up: 'down', down: 'up', left: 'right', right: 'left' } as const;
+    const blocked = encodeTrace([first, { type: 'move', direction: opposite[first.direction] }]);
+    expect((await submitTrace(token, { key: 'c:1', status: 'abandoned', durationMs: 1, replay: blocked })).status).toBe(
+      400,
+    );
+    expect((await submitTrace(token, { key: 'c:1', status: 'abandoned', durationMs: 1, replay: 'x' })).status).toBe(
+      400,
+    );
+  });
+
+  it('refuse un niveau hors de la campagne ou pas encore débloqué', async () => {
+    const { token } = await newPlayer();
+    expect((await submitTrace(token, { key: 'c:101', status: 'abandoned', durationMs: 1, replay: '' })).status).toBe(
+      400,
+    );
+    expect(
+      (
+        await submitTrace(token, {
+          key: 'c:2',
+          status: 'won',
+          durationMs: 1,
+          replay: encodeTrace(traceWin(2)),
         })
       ).status,
     ).toBe(403);

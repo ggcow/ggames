@@ -69,6 +69,7 @@ aussi l'ajouter à l'écran d'accueil pour jouer en plein écran.
 | 🚗 Parking     | Faire glisser les véhicules pour libérer la sortie de la voiture rouge           | 100 niveaux                    |
 | 🔪 Couteaux    | Lancer des couteaux dans une planète qui tourne, sans toucher ceux déjà plantés  | 20 niveaux, 3 vies             |
 | 🧩 Nonogrammes | Noircir les cases d'après les nombres de chaque ligne et de chaque colonne       | 120 niveaux, sans score        |
+| 🐍 Tracé       | Donner une direction au trait qui file jusqu'à l'obstacle pour tout remplir      | 100 niveaux                    |
 
 ## Fonctionnement technique
 

@@ -82,6 +82,8 @@ porte les deux (`Jouons ensemble · 一起玩`), et 一起玩 seul sous l'icône
 - Écran de partie pensé pour un téléphone : son plateau en grand en bas, au-dessus les aperçus des autres
   joueurs en petit, côte à côte sur deux colonnes (trois aux Pandas quand trois autres joueurs sont là, en
   cartes resserrées) ; à côté du nom, le score ou les vies ; record et compteur de coups en badges compacts.
+- Fenêtres modales : la touche Entrée déclenche le bouton principal, sauf pendant une saisie dans un champ.
+  En fin de partie, Entrée enchaîne donc sur le niveau suivant quand il est proposé, pour tous les jeux.
 - Pendant une course, chaque joueur envoie des réactions rapides (emojis ou phrases courtes traduites) aux
   joueurs du même niveau. Elles ne sont pas conservées et ne concernent que la course en cours.
 - Un salon global est intégré à l'accueil et à la page d'un jeu : on échange des messages texte directement
@@ -168,6 +170,18 @@ porte les deux (`Jouons ensemble · 一起玩`), et 一起玩 seul sous l'icône
   compteur de coups, ni 💎, ni record, ni classement par score ; Annuler retire le
   dernier toucher et Recommencer repart de zéro. Pas de défaite ni de blocage. L'aperçu d'un autre joueur montre
   ses cases noires et croisées.
+- Septième jeu : **Tracé** (un trait part de sa case de départ et file dans la direction donnée jusqu'au premier
+  obstacle, mur ou morceau de sa trace), avec une campagne de 100 niveaux de 5 × 5 à 8 × 8 (5 × 5 sur 2 niveaux,
+  6 × 6 sur 8, 7 × 7 sur 20, 8 × 8 sur 70). Chaque niveau est construit à partir d'une trace gagnante, qui peut
+  partir de n'importe quelle case : les cases hors de la trace sont des obstacles. Le générateur choisit des
+  grilles à solution longue et à embranchements, où plusieurs directions sont possibles à chaque pas. Le score
+  est le nombre de directions jouées ; Annuler retire la
+  dernière, et donner la direction opposée au dernier pas l'annule aussi. Recommencer repart du départ. Flèches
+  du clavier ou glissement sur le plateau donnent une direction, sans boutons à l'écran ; une direction bloquée
+  ne change rien. La grille est gagnée quand toutes les cases
+  jouables sont remplies. Pas de défaite ni de blocage, et pas de 💎 : le meilleur score possible n'est pas
+  annoncé. L'aperçu d'un autre joueur montre ses obstacles, sa trace et sa tête, avec « Impasse » dès qu'aucune
+  suite de directions ne peut plus remplir la grille.
 
 ## Contraintes à ne jamais casser
 
@@ -207,6 +221,8 @@ src/
                            leur générateur (vérifie qu'une partie sans rebond existe)
       nonogram/            règles (indices, cases vides/noires/croisées), solveur des motifs à solution unique,
                            replays, niveaux enregistrés et leur générateur
+      trace/               règles (directions, trace, impasse), solveur, replays, niveaux enregistrés et leur
+                           générateur
   worker/                  serveur Cloudflare
     index.ts               routeur HTTP -> Durable Object
     http.ts                réponses JSON, lecture du corps, jeton
@@ -328,7 +344,7 @@ Aucune modification de la plateforme ne doit être nécessaire. Si elle l'est, c
 
   Types : `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `build`, `ci`, `chore`, `style`.
   Portées : `platform`, `worker`, `client`, `shared`, `fioles`, `bouquets`, `pandas`, `parking`, `couteaux`,
-  `nonogram`, `ci`,
+  `nonogram`, `trace`, `ci`,
   `deps`, `release`.
 - Un commit = un changement cohérent qui passe `npm run check`. Pas de commit « wip » ni « fix typo » isolé
   d'un changement qu'il corrige.

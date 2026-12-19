@@ -4,6 +4,7 @@ import { FIOLES_STRINGS } from '../../src/client/games/fioles/strings.ts';
 import { NONOGRAM_STRINGS } from '../../src/client/games/nonogram/strings.ts';
 import { PANDAS_STRINGS } from '../../src/client/games/pandas/strings.ts';
 import { PARKING_STRINGS } from '../../src/client/games/parking/strings.ts';
+import { TRACE_STRINGS } from '../../src/client/games/trace/strings.ts';
 import { PLATFORM_STRINGS } from '../../src/client/platform/strings.ts';
 
 const DICTIONARIES = {
@@ -13,6 +14,7 @@ const DICTIONARIES = {
   PANDAS_STRINGS,
   PARKING_STRINGS,
   NONOGRAM_STRINGS,
+  TRACE_STRINGS,
 };
 
 /** Chaque texte d'un dictionnaire, les phrases à trous remplies avec des valeurs d'exemple. */
