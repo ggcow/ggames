@@ -2793,35 +2793,6 @@ button.ng-cell {
   font-size: calc(var(--cs) * 0.64);
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
 }
-.tr-pad {
-  display: grid;
-  grid-template-columns: repeat(3, 54px);
-  grid-template-rows: repeat(2, 44px);
-  gap: 8px;
-  justify-content: center;
-}
-.tr-pad .tr-dir {
-  padding: 0;
-  font-size: 22px;
-  font-weight: 900;
-  line-height: 1;
-}
-.tr-dir[data-direction="up"] {
-  grid-column: 2;
-  grid-row: 1;
-}
-.tr-dir[data-direction="left"] {
-  grid-column: 1;
-  grid-row: 2;
-}
-.tr-dir[data-direction="down"] {
-  grid-column: 2;
-  grid-row: 2;
-}
-.tr-dir[data-direction="right"] {
-  grid-column: 3;
-  grid-row: 2;
-}
 .tr-hint {
   max-width: 32em;
   margin: 0 auto;

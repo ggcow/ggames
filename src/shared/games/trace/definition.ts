@@ -4,7 +4,6 @@ import { campaignCompareKeys, campaignIsUnlocked, parseCampaignKey } from '../ca
 import type { GameDefinition, ReplayOutcome } from '../game.ts';
 import { countMoves } from '../moves.ts';
 import { LEVELS } from './levels.ts';
-import { OPTIMAL } from './optimal.ts';
 import {
   applyMove,
   type Direction,
@@ -102,8 +101,6 @@ export const trace: GameDefinition = {
     if (firstSolved !== -1 && firstSolved !== states.length - 1) return null;
     return { finished: firstSolved !== -1, value: countMoves(actions) };
   },
-  bestPossible(key) {
-    const level = parseCampaignKey(key, LEVEL_COUNT);
-    return level === null ? null : (OPTIMAL[level - 1] ?? null);
-  },
+  // Le score reste le nombre de directions, sans diamant pour le meilleur score possible.
+  bestPossible: () => null,
 };

@@ -29,13 +29,6 @@ export interface TracePlayOptions {
   onWin(replay: string): void;
 }
 
-const DIRECTION_ITEMS: readonly { direction: Direction; arrow: string }[] = [
-  { direction: 'up', arrow: '↑' },
-  { direction: 'left', arrow: '←' },
-  { direction: 'down', arrow: '↓' },
-  { direction: 'right', arrow: '→' },
-];
-
 const KEY_DIRECTIONS: Record<string, Direction> = {
   ArrowUp: 'up',
   ArrowDown: 'down',
@@ -77,29 +70,12 @@ export function mountTracePlay(host: HTMLElement, options: TracePlayOptions): ()
   const restart = frameButton(strings.restart, () => reset());
   const undo = frameButton(strings.undo, () => undoLast());
   const table = mountPuzzleFrame(host, { badge: counter, buttons: [restart, undo] });
-  const directionButtons = DIRECTION_ITEMS.map(({ direction, arrow }) =>
-    h(
-      'button',
-      {
-        class: 'btn tr-dir',
-        type: 'button',
-        attrs: { 'data-direction': direction, 'aria-label': strings[direction] },
-        on: { click: () => move(direction) },
-      },
-      arrow,
-    ),
-  );
-  const pad = h('div', { class: 'tr-pad' }, ...directionButtons);
-  const controls = host.querySelector('.controls');
-  if (controls) host.insertBefore(pad, controls);
-  else host.append(pad);
   host.append(h('p', { class: 'tr-hint' }, strings.hint));
 
   const render = () => {
     counter.textContent = strings.moves(countMoves(actions));
     undo.disabled = history.length === 0 || finished;
     restart.disabled = finished;
-    for (const button of directionButtons) button.disabled = finished;
     renderBoard(table, level, state, {
       width: (host.clientWidth || window.innerWidth) - 16,
       strings,

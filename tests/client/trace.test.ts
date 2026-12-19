@@ -9,6 +9,8 @@ import { createGameView } from '../../src/client/platform/context.ts';
 import { encodeActions, playActions, type TraceAction } from '../../src/shared/games/trace/definition.ts';
 import {
   applyMove,
+  availableMoves,
+  type Direction,
   initialState,
   LEVEL_COUNT,
   levelToString,
@@ -43,8 +45,15 @@ const mount = (number = 1) => {
   return { host, level, onProgress, onWin, unmount };
 };
 
-const directionButton = (host: HTMLElement, direction: string) =>
-  host.querySelector<HTMLButtonElement>(`.tr-dir[data-direction="${direction}"]`);
+const DIRECTION_KEYS: Record<Direction, string> = {
+  up: 'ArrowUp',
+  down: 'ArrowDown',
+  left: 'ArrowLeft',
+  right: 'ArrowRight',
+};
+
+const press = (direction: Direction) =>
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: DIRECTION_KEYS[direction], bubbles: true }));
 
 describe('jeu', () => {
   it('suit la campagne commune, avec le nombre de directions comme score', () => {
@@ -65,9 +74,9 @@ describe('jeu', () => {
       key: 'c:1',
       label: '1',
       status: 'done',
-      perfect: true,
+      perfect: false,
       holders: [{ player: ME, name: 'Moi' }],
-      recordPerfect: true,
+      recordPerfect: false,
     });
     expect(traceClient.levelTile(2, v)).toMatchObject({ status: 'done' });
     expect(traceClient.levelTile(3, v).status).toBe('open');
@@ -108,32 +117,30 @@ describe('jeu', () => {
 describe('partie', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('signale le départ et propose les quatre directions, Recommencer et Annuler', () => {
-    const { host, level, onProgress } = mount();
+  it('signale le départ, sans boutons de direction, avec Recommencer et Annuler', () => {
+    const { host, level, onProgress, unmount } = mount();
     expect(onProgress).toHaveBeenCalledWith({
       state: liveState(1, level, initialState(level)),
       value: 0,
       replay: '',
     });
     expect(host.querySelector('.counter')?.textContent).toBe(fr.moves(0));
-    expect([...host.querySelectorAll('.tr-dir')].map((button) => button.getAttribute('data-direction'))).toEqual([
-      'up',
-      'left',
-      'down',
-      'right',
-    ]);
+    expect(host.querySelector('.tr-pad')).toBeNull();
+    expect(host.querySelectorAll('.tr-dir')).toHaveLength(0);
+    expect(host.querySelector('.tr-hint')?.textContent).toBe(fr.hint);
     expect([...host.querySelectorAll('.controls button')].map((button) => button.textContent)).toEqual([
       fr.restart,
       fr.undo,
     ]);
     expect(host.querySelector<HTMLButtonElement>('.controls button:last-child')?.disabled).toBe(true);
+    unmount();
   });
 
-  it('fait filer le serpent dans la direction touchée', () => {
-    const { host, level, onProgress } = mount();
+  it('fait filer le serpent dans la direction donnée au clavier', () => {
+    const { host, level, onProgress, unmount } = mount();
     const first = traceWin(1)[0];
     if (first?.type !== 'move') throw new Error('coup attendu');
-    directionButton(host, first.direction)?.click();
+    press(first.direction);
     const expected = applyMove(level, initialState(level), first.direction);
     if (!expected) throw new Error('coup impossible');
     expect(onProgress).toHaveBeenLastCalledWith({
@@ -143,20 +150,29 @@ describe('partie', () => {
     });
     expect(host.querySelector('.counter')?.textContent).toBe(fr.moves(1));
     expect(host.querySelector('.tr-head')?.textContent).not.toBe('•');
+    unmount();
   });
 
   it('ignore une direction bloquée', () => {
-    const { host, onProgress } = mount();
+    const { host, level, onProgress, unmount } = mount();
     const calls = onProgress.mock.calls.length;
-    directionButton(host, 'down')?.click();
+    const blocked = (['up', 'down', 'left', 'right'] as const).find(
+      (direction) => !availableMoves(level, initialState(level)).includes(direction),
+    );
+    if (!blocked) throw new Error('direction bloquée attendue');
+    press(blocked);
     expect(onProgress).toHaveBeenCalledTimes(calls);
     expect(host.querySelector('.counter')?.textContent).toBe(fr.moves(0));
+    unmount();
   });
 
   it('répond aux flèches du clavier et au glissement sur le plateau', () => {
     const keyboard = mount();
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
-    expect(keyboard.onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 1, replay: 'U' }));
+    const direction = availableMoves(keyboard.level, initialState(keyboard.level))[0];
+    if (!direction) throw new Error('coup attendu');
+    const replay = encodeActions([{ type: 'move', direction }]);
+    press(direction);
+    expect(keyboard.onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 1, replay }));
     keyboard.unmount();
 
     const swipe = mount();
@@ -167,25 +183,29 @@ describe('partie', () => {
       Object.defineProperty(event, 'pointerId', { value: 1 });
       table.dispatchEvent(event);
     };
+    const dx = direction === 'left' ? -70 : direction === 'right' ? 70 : 0;
+    const dy = direction === 'up' ? -70 : direction === 'down' ? 70 : 0;
     pointer('pointerdown', 100, 100);
-    pointer('pointerup', 100, 30);
-    expect(swipe.onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 1, replay: 'U' }));
+    pointer('pointerup', 100 + dx, 100 + dy);
+    expect(swipe.onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 1, replay }));
     swipe.unmount();
   });
 
   it('annule la dernière direction et recommence depuis le départ', () => {
     const { host, level, onProgress, unmount } = mount();
-    directionButton(host, 'up')?.click();
+    const direction = availableMoves(level, initialState(level))[0];
+    if (!direction) throw new Error('coup attendu');
+    press(direction);
     const undo = host.querySelector<HTMLButtonElement>('.controls button:last-child');
     expect(undo?.disabled).toBe(false);
     undo?.click();
     expect(onProgress).toHaveBeenLastCalledWith({
       state: liveState(1, level, initialState(level)),
       value: 0,
-      replay: 'Uu',
+      replay: encodeActions([{ type: 'move', direction }, { type: 'undo' }]),
     });
     expect(undo?.disabled).toBe(true);
-    directionButton(host, 'up')?.click();
+    press(direction);
     host.querySelector<HTMLButtonElement>('.controls button:first-child')?.click();
     expect(onProgress).toHaveBeenLastCalledWith({
       state: liveState(1, level, initialState(level)),
@@ -196,19 +216,17 @@ describe('partie', () => {
   });
 
   it('gagne quand toutes les cases sont remplies, puis fige les commandes', () => {
-    const { host, level, onWin } = mount();
+    const { host, level, onWin, unmount } = mount();
     const win = traceWin(1);
     for (const action of win) {
-      if (action.type === 'move') directionButton(host, action.direction)?.click();
+      if (action.type === 'move') press(action.direction);
     }
     expect(onWin).toHaveBeenCalledWith(encodeActions(win));
     expect(host.querySelector('.board-host')?.classList.contains('solved')).toBe(true);
     expect(host.querySelectorAll('.tr-filled')).toHaveLength(level.openCount);
-    const buttons = [
-      ...host.querySelectorAll<HTMLButtonElement>('.controls button'),
-      ...host.querySelectorAll<HTMLButtonElement>('.tr-dir'),
-    ];
+    const buttons = [...host.querySelectorAll<HTMLButtonElement>('.controls button')];
     expect(buttons.every((button) => button.disabled)).toBe(true);
+    unmount();
   });
 
   it('reprend une partie en cours depuis son replay', () => {
@@ -239,26 +257,26 @@ describe('partie', () => {
 
 describe('aperçu et replay', () => {
   it("montre la trace de l'autre joueur et signale l'impasse", () => {
-    const level = traceLevel(13);
+    const level = traceLevel(11);
     const start = initialState(level);
-    const down = applyMove(level, start, 'down');
-    const left = applyMove(level, start, 'left');
-    if (!down || !left) throw new Error('coups attendus');
-    const deadState = liveState(13, level, down);
+    const up = applyMove(level, start, 'up');
+    const right = applyMove(level, start, 'right');
+    if (!up || !right) throw new Error('coups attendus');
+    const deadState = liveState(11, level, up);
     const mini = traceClient.renderLiveState(deadState);
     expect(mini).not.toBeNull();
     expect(mini?.querySelectorAll('.tr-cell')).toHaveLength(36);
-    expect(mini?.querySelectorAll('.tr-filled')).toHaveLength(down.filledCount);
-    expect(mini?.querySelector('.tr-head')?.textContent).toBe('↓');
+    expect(mini?.querySelectorAll('.tr-filled')).toHaveLength(up.filledCount);
+    expect(mini?.querySelector('.tr-head')?.textContent).toBe('↑');
     expect(traceClient.liveTag(deadState, 1, 'fr')).toBe('1 direction');
-    expect(traceClient.liveStatus(liveState(13, level, start), 0)).toBe('start');
-    expect(traceClient.liveStatus(liveState(13, level, left), 1)).toBe('far');
+    expect(traceClient.liveStatus(liveState(11, level, start), 0)).toBe('start');
+    expect(traceClient.liveStatus(liveState(11, level, right), 1)).toBe('far');
     expect(traceClient.liveStatus(deadState, 1)).toBe('stuck');
-    const win = traceWin(13);
+    const win = traceWin(11);
     const closeStates = playActions(level, win.slice(0, -2));
     const close = closeStates?.[closeStates.length - 1];
     if (!close) throw new Error('état proche attendu');
-    expect(traceClient.liveStatus(liveState(13, level, close), 1)).toBe('close');
+    expect(traceClient.liveStatus(liveState(11, level, close), 1)).toBe('close');
   });
 
   it('refuse un état en direct illisible ou incohérent avec le niveau', () => {

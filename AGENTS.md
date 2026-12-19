@@ -172,11 +172,11 @@ porte les deux (`Jouons ensemble · 一起玩`), et 一起玩 seul sous l'icône
   obstacle, mur ou morceau de sa trace), avec une campagne de 100 niveaux de 5 × 5 à 8 × 8 (5 × 5 sur 10 niveaux,
   6 × 6 sur 25, 7 × 7 sur 30, 8 × 8 sur 35). Chaque niveau est construit à partir d'une trace gagnante : les
   cases hors de la trace sont des obstacles. Le score est le nombre de directions jouées ; Annuler retire la
-  dernière, Recommencer repart du départ. Flèches du clavier, glissement sur le plateau ou boutons de direction
-  donnent une direction ; une direction bloquée ne change rien. La grille est gagnée quand toutes les cases
-  jouables sont remplies. Pas de défaite ni de blocage. L'aperçu d'un autre joueur montre ses obstacles, sa trace
-  et sa tête, avec « Impasse » dès qu'aucune suite de directions ne peut plus remplir la grille. Le meilleur score
-  possible de chaque niveau est calculé par recherche exhaustive (`optimal.ts`).
+  dernière, Recommencer repart du départ. Flèches du clavier ou glissement sur le plateau donnent une direction,
+  sans boutons à l'écran ; une direction bloquée ne change rien. La grille est gagnée quand toutes les cases
+  jouables sont remplies. Pas de défaite ni de blocage, et pas de 💎 : le meilleur score possible n'est pas
+  annoncé. L'aperçu d'un autre joueur montre ses obstacles, sa trace et sa tête, avec « Impasse » dès qu'aucune
+  suite de directions ne peut plus remplir la grille.
 
 ## Contraintes à ne jamais casser
 
@@ -216,8 +216,8 @@ src/
                            leur générateur (vérifie qu'une partie sans rebond existe)
       nonogram/            règles (indices, cases vides/noires/croisées), solveur des motifs à solution unique,
                            replays, niveaux enregistrés et leur générateur
-      trace/               règles (directions, trace, impasse), solveur du meilleur score, replays, niveaux
-                           enregistrés, leur générateur et leur meilleur score
+      trace/               règles (directions, trace, impasse), solveur, replays, niveaux enregistrés et leur
+                           générateur
   worker/                  serveur Cloudflare
     index.ts               routeur HTTP -> Durable Object
     http.ts                réponses JSON, lecture du corps, jeton

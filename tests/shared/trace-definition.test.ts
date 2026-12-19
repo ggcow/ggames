@@ -9,7 +9,6 @@ import {
   type TraceAction,
   trace,
 } from '../../src/shared/games/trace/definition.ts';
-import { OPTIMAL } from '../../src/shared/games/trace/optimal.ts';
 import { applyMove, initialState, isSolved, levelToString, parseLevel } from '../../src/shared/games/trace/rules.ts';
 import { traceWin, traceWinReplay } from '../support/trace.ts';
 
@@ -111,15 +110,12 @@ describe('définition', () => {
     expect(trace.replay('c:1', '')).toEqual({ finished: false, value: 0 });
   });
 
-  it('annonce le meilleur score possible de chaque niveau', () => {
-    expect(trace.bestPossible('c:1')).toBe(OPTIMAL[0]);
-    expect(trace.bestPossible('c:100')).toBe(OPTIMAL[99]);
-    expect(trace.bestPossible('c:0')).toBeNull();
-    expect(trace.bestPossible('x:1')).toBeNull();
+  it("n'annonce aucun diamant et valide les solutions les plus courtes", () => {
+    for (const key of ['c:1', 'c:50', 'c:100', 'c:0', 'x:1']) expect(trace.bestPossible(key)).toBeNull();
     for (const level of [1, 50, 100]) {
       expect(trace.replay(campaignKey(level), traceWinReplay(level))).toEqual({
         finished: true,
-        value: OPTIMAL[level - 1],
+        value: traceWin(level).length,
       });
     }
   });
