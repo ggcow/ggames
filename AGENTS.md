@@ -169,9 +169,11 @@ porte les deux (`Jouons ensemble · 一起玩`), et 一起玩 seul sous l'icône
   dernier toucher et Recommencer repart de zéro. Pas de défaite ni de blocage. L'aperçu d'un autre joueur montre
   ses cases noires et croisées.
 - Septième jeu : **Tracé** (un trait part de sa case de départ et file dans la direction donnée jusqu'au premier
-  obstacle, mur ou morceau de sa trace), avec une campagne de 100 niveaux de 5 × 5 à 8 × 8 (5 × 5 sur 10 niveaux,
-  6 × 6 sur 25, 7 × 7 sur 30, 8 × 8 sur 35). Chaque niveau est construit à partir d'une trace gagnante : les
-  cases hors de la trace sont des obstacles. Le score est le nombre de directions jouées ; Annuler retire la
+  obstacle, mur ou morceau de sa trace), avec une campagne de 100 niveaux de 5 × 5 à 8 × 8 (5 × 5 sur 2 niveaux,
+  6 × 6 sur 8, 7 × 7 sur 20, 8 × 8 sur 70). Chaque niveau est construit à partir d'une trace gagnante, qui peut
+  partir de n'importe quelle case : les cases hors de la trace sont des obstacles. Le générateur choisit des
+  grilles à solution longue et à embranchements, où plusieurs directions sont possibles à chaque pas. Le score
+  est le nombre de directions jouées ; Annuler retire la
   dernière, Recommencer repart du départ. Flèches du clavier ou glissement sur le plateau donnent une direction,
   sans boutons à l'écran ; une direction bloquée ne change rien. La grille est gagnée quand toutes les cases
   jouables sont remplies. Pas de défaite ni de blocage, et pas de 💎 : le meilleur score possible n'est pas

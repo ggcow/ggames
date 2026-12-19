@@ -61,12 +61,12 @@ describe('actions et replays', () => {
 describe('définition', () => {
   it('donne la grille de chaque niveau de la campagne', () => {
     expect(levelOf(1)?.size).toBe(5);
-    expect(levelOf(10)?.size).toBe(5);
-    expect(levelOf(11)?.size).toBe(6);
-    expect(levelOf(35)?.size).toBe(6);
-    expect(levelOf(36)?.size).toBe(7);
-    expect(levelOf(65)?.size).toBe(7);
-    expect(levelOf(66)?.size).toBe(8);
+    expect(levelOf(2)?.size).toBe(5);
+    expect(levelOf(3)?.size).toBe(6);
+    expect(levelOf(10)?.size).toBe(6);
+    expect(levelOf(11)?.size).toBe(7);
+    expect(levelOf(30)?.size).toBe(7);
+    expect(levelOf(31)?.size).toBe(8);
     expect(levelOf(100)?.size).toBe(8);
     expect(levelOf(0)).toBeNull();
     expect(levelOf(101)).toBeNull();
@@ -104,7 +104,12 @@ describe('définition', () => {
     expect(trace.replay('c:1', encodeActions(win.slice(0, -1)))).toEqual({ finished: false, value: win.length - 1 });
     expect(trace.replay('c:1', encodeActions([...win, { type: 'undo' }]))).toBeNull();
     expect(trace.replay('c:1', 'u')).toBeNull();
-    expect(trace.replay('c:1', 'D')).toBeNull();
+    const first = win[0];
+    if (first?.type !== 'move') throw new Error('coup attendu');
+    const opposite = { up: 'down', down: 'up', left: 'right', right: 'left' } as const;
+    expect(
+      trace.replay('c:1', encodeActions([first, { type: 'move', direction: opposite[first.direction] }])),
+    ).toBeNull();
     expect(trace.replay('c:1', 'zz')).toBeNull();
     expect(trace.replay('x:1', '')).toBeNull();
     expect(trace.replay('c:1', '')).toEqual({ finished: false, value: 0 });

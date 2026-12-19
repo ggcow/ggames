@@ -5,8 +5,11 @@
 
 import { createRandom, shuffle } from '../random.ts';
 import {
+  applyMove,
+  availableMoves,
   DIRECTIONS,
   type Direction,
+  initialState,
   LEVEL_COUNT,
   type Level,
   levelToString,
@@ -17,7 +20,7 @@ import {
 } from './rules.ts';
 
 /** Dernier niveau de chaque taille de grille, de 5 × 5 à 8 × 8. */
-export const SIZE_ENDS = [10, 35, 65, LEVEL_COUNT] as const;
+export const SIZE_ENDS = [2, 10, 30, LEVEL_COUNT] as const;
 
 /** Candidats évalués par niveau : on garde celui dont la solution est la plus proche du niveau visé. */
 export const CANDIDATES = 120;
@@ -70,15 +73,14 @@ function neighbor(size: number, cell: number, direction: Direction): number {
 
 /**
  * Trace auto-évitante de `target` cases : à chaque virage, la case tout droit est réservée comme obstacle pour
- * que la direction précédente s'arrête bien là. La case de départ est un coin de la grille.
+ * que la direction précédente s'arrête bien là. Le départ peut être n'importe quelle case.
  */
 function randomPath(size: number, random: () => number, target: number): number[] | null {
   const total = size * size;
-  const corners = [0, size - 1, total - size, total - 1];
   for (let attempt = 0; attempt < PATH_ATTEMPTS; attempt++) {
     const visited = Array.from({ length: total }, () => false);
     const blocked = Array.from({ length: total }, () => false);
-    const start = corners[Math.floor(random() * corners.length)] ?? 0;
+    const start = Math.floor(random() * total);
     visited[start] = true;
     const path = [start];
     let nodes = 0;
@@ -100,7 +102,7 @@ function randomPath(size: number, random: () => number, target: number): number[
       if (actions.length === 0) return false;
       shuffle(actions, random);
       // Continuer tout droit garde la trace lisible, sans rendre la grille trop facile.
-      if (direction !== null && random() < 0.12) {
+      if (direction !== null && random() < 0.05) {
         const index = actions.findIndex((action) => action.direction === direction);
         if (index > 0) {
           const [straight] = actions.splice(index, 1);
@@ -160,14 +162,31 @@ export function pathSegments(size: number, path: readonly number[]): number {
 interface Candidate {
   readonly text: string;
   readonly moves: number;
+  readonly difficulty: number;
   readonly openCount: number;
 }
 
-/** Meilleur nombre de directions annoncé pour le niveau `level` : croît avec l'avancement dans la taille. */
-function targetMoves(level: number): number {
+/**
+ * Difficulté d'une solution : ses directions, plus les directions disponibles à chaque pas qui ne sont pas
+ * celles de la solution. Un niveau à couloir unique n'a aucune direction de plus et reste facile.
+ */
+function difficultyOf(level: Level, directions: readonly Direction[]): number {
+  let state = initialState(level);
+  let extra = 0;
+  for (const direction of directions) {
+    extra += availableMoves(level, state).length - 1;
+    const next = applyMove(level, state, direction);
+    if (!next) break;
+    state = next;
+  }
+  return directions.length + extra;
+}
+
+/** Difficulté visée pour le niveau `level` : croît avec l'avancement dans la taille. */
+function targetDifficulty(level: number): number {
   const size = levelSize(level);
-  const base = size === 5 ? 11 : size === 6 ? 14 : size === 7 ? 18 : 22;
-  const span = size === 5 ? 2 : size === 6 ? 4 : size === 7 ? 8 : 12;
+  const base = size === 5 ? 18 : size === 6 ? 22 : size === 7 ? 27 : 31;
+  const span = size === 5 ? 2 : size === 6 ? 3 : size === 7 ? 7 : 13;
   return base + Math.round(span * sizeProgress(level));
 }
 
@@ -178,7 +197,7 @@ function candidatesFor(level: number, avoid: ReadonlySet<string>): Candidate[] {
   const found: Candidate[] = [];
   const local = new Set<string>();
   for (let attempt = 0; attempt < CANDIDATES * 3 && found.length < CANDIDATES; attempt++) {
-    const share = Math.min(0.95, 0.65 + random() * 0.3);
+    const share = Math.min(1, 0.7 + random() * 0.3);
     const path = randomPath(size, random, Math.max(size + 2, Math.round(total * share)));
     if (!path) continue;
     const levelValue = levelFromPath(size, path);
@@ -187,7 +206,12 @@ function candidatesFor(level: number, avoid: ReadonlySet<string>): Candidate[] {
     const result = shortestSolution(levelValue, undefined, SOLVER_LIMIT);
     if (result.kind !== 'solved') continue;
     local.add(text);
-    found.push({ text, moves: result.moves, openCount: levelValue.openCount });
+    found.push({
+      text,
+      moves: result.moves,
+      difficulty: difficultyOf(levelValue, result.directions),
+      openCount: levelValue.openCount,
+    });
   }
   if (found.length === 0) throw new Error(`aucun niveau ${level} généré (${size} × ${size})`);
   return found;
@@ -195,14 +219,14 @@ function candidatesFor(level: number, avoid: ReadonlySet<string>): Candidate[] {
 
 /**
  * Niveau enregistré numéro `level`, à partir de sa propre graine. Parmi les candidats, on garde celui dont la
- * solution la plus courte s'approche le plus du nombre de directions visé, avec un peu de variété.
+ * difficulté s'approche le plus de celle visée, avec un peu de variété.
  */
 export function generateLevel(level: number, avoid: ReadonlySet<string> = new Set()): Level {
   const candidates = candidatesFor(level, avoid);
-  const wanted = targetMoves(level);
+  const wanted = targetDifficulty(level);
   candidates.sort(
     (a, b) =>
-      Math.abs(a.moves - wanted) - Math.abs(b.moves - wanted) ||
+      Math.abs(a.difficulty - wanted) - Math.abs(b.difficulty - wanted) ||
       b.openCount - a.openCount ||
       a.text.localeCompare(b.text),
   );

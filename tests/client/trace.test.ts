@@ -155,14 +155,14 @@ describe('partie', () => {
 
   it('ignore une direction bloquée', () => {
     const { host, level, onProgress, unmount } = mount();
+    const first = availableMoves(level, initialState(level))[0];
+    if (!first) throw new Error('coup attendu');
+    press(first);
     const calls = onProgress.mock.calls.length;
-    const blocked = (['up', 'down', 'left', 'right'] as const).find(
-      (direction) => !availableMoves(level, initialState(level)).includes(direction),
-    );
-    if (!blocked) throw new Error('direction bloquée attendue');
-    press(blocked);
+    const opposite = { up: 'down', down: 'up', left: 'right', right: 'left' } as const;
+    press(opposite[first]);
     expect(onProgress).toHaveBeenCalledTimes(calls);
-    expect(host.querySelector('.counter')?.textContent).toBe(fr.moves(0));
+    expect(host.querySelector('.counter')?.textContent).toBe(fr.moves(1));
     unmount();
   });
 
@@ -257,26 +257,26 @@ describe('partie', () => {
 
 describe('aperçu et replay', () => {
   it("montre la trace de l'autre joueur et signale l'impasse", () => {
-    const level = traceLevel(11);
+    const level = traceLevel(3);
     const start = initialState(level);
+    const down = applyMove(level, start, 'down');
     const up = applyMove(level, start, 'up');
-    const right = applyMove(level, start, 'right');
-    if (!up || !right) throw new Error('coups attendus');
-    const deadState = liveState(11, level, up);
+    if (!down || !up) throw new Error('coups attendus');
+    const deadState = liveState(3, level, down);
     const mini = traceClient.renderLiveState(deadState);
     expect(mini).not.toBeNull();
     expect(mini?.querySelectorAll('.tr-cell')).toHaveLength(36);
-    expect(mini?.querySelectorAll('.tr-filled')).toHaveLength(up.filledCount);
-    expect(mini?.querySelector('.tr-head')?.textContent).toBe('↑');
+    expect(mini?.querySelectorAll('.tr-filled')).toHaveLength(down.filledCount);
+    expect(mini?.querySelector('.tr-head')?.textContent).toBe('↓');
     expect(traceClient.liveTag(deadState, 1, 'fr')).toBe('1 direction');
-    expect(traceClient.liveStatus(liveState(11, level, start), 0)).toBe('start');
-    expect(traceClient.liveStatus(liveState(11, level, right), 1)).toBe('far');
+    expect(traceClient.liveStatus(liveState(3, level, start), 0)).toBe('start');
+    expect(traceClient.liveStatus(liveState(3, level, up), 1)).toBe('far');
     expect(traceClient.liveStatus(deadState, 1)).toBe('stuck');
-    const win = traceWin(11);
+    const win = traceWin(3);
     const closeStates = playActions(level, win.slice(0, -2));
     const close = closeStates?.[closeStates.length - 1];
     if (!close) throw new Error('état proche attendu');
-    expect(traceClient.liveStatus(liveState(11, level, close), 1)).toBe('close');
+    expect(traceClient.liveStatus(liveState(3, level, close), 1)).toBe('close');
   });
 
   it('refuse un état en direct illisible ou incohérent avec le niveau', () => {

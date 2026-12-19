@@ -686,7 +686,11 @@ describe('Tracé', () => {
     expect((await submitTrace(token, { key: 'c:1', status: 'abandoned', durationMs: 1, replay: 'u' })).status).toBe(
       400,
     );
-    expect((await submitTrace(token, { key: 'c:1', status: 'abandoned', durationMs: 1, replay: 'D' })).status).toBe(
+    const first = actions[0];
+    if (first?.type !== 'move') throw new Error('direction attendue');
+    const opposite = { up: 'down', down: 'up', left: 'right', right: 'left' } as const;
+    const blocked = encodeTrace([first, { type: 'move', direction: opposite[first.direction] }]);
+    expect((await submitTrace(token, { key: 'c:1', status: 'abandoned', durationMs: 1, replay: blocked })).status).toBe(
       400,
     );
     expect((await submitTrace(token, { key: 'c:1', status: 'abandoned', durationMs: 1, replay: 'x' })).status).toBe(

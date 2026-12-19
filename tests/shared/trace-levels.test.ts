@@ -5,8 +5,8 @@ import { LEVEL_COUNT, levelToString, parseLevel, shortestSolution } from '../../
 
 describe('campagne', () => {
   it('agrandit la grille de 5 à 8 cases de côté', () => {
-    expect(SIZE_ENDS).toEqual([10, 35, 65, LEVEL_COUNT]);
-    const boundaries = [1, 10, 11, 35, 36, 65, 66, 100];
+    expect(SIZE_ENDS).toEqual([2, 10, 30, LEVEL_COUNT]);
+    const boundaries = [1, 2, 3, 10, 11, 30, 31, 100];
     expect(boundaries.map(levelSize)).toEqual([5, 5, 6, 6, 7, 7, 8, 8]);
     expect(boundaries.map((level) => parseLevel(LEVELS[level - 1] ?? '')?.size)).toEqual([5, 5, 6, 6, 7, 7, 8, 8]);
   });
@@ -48,8 +48,8 @@ describe('campagne', () => {
     expect(average(25, 35)).toBeGreaterThan(average(10, 20));
     expect(average(55, 65)).toBeGreaterThan(average(35, 45));
     expect(average(90, 100)).toBeGreaterThan(average(65, 75));
-    expect(moves[0]).toBeGreaterThanOrEqual(11);
-    expect(moves[60]).toBeGreaterThanOrEqual(24);
+    expect(moves[0]).toBeGreaterThanOrEqual(12);
+    expect(moves[60]).toBeGreaterThanOrEqual(28);
     expect(moves[99]).toBeGreaterThanOrEqual(28);
   });
 });
