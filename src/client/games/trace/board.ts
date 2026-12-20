@@ -48,7 +48,11 @@ export function renderBoard(host: HTMLElement, level: Level, state: BoardState, 
       attrs: options.strings ? { role: 'img', 'aria-label': options.strings.board } : {},
     },
     ...Array.from({ length: level.size * level.size }, (_, cell) =>
-      h('div', { class: cellClasses(level, state, cell).join(' ') }, cellText(state, cell)),
+      h(
+        'div',
+        { class: cellClasses(level, state, cell).join(' '), attrs: { 'data-cell': String(cell) } },
+        cellText(state, cell),
+      ),
     ),
   );
   replaceChildren(host, board);

@@ -177,8 +177,9 @@ porte les deux (`Jouons ensemble · 一起玩`), et 一起玩 seul sous l'icône
   grilles à solution longue et à embranchements, où plusieurs directions sont possibles à chaque pas. Le score
   est le nombre de directions jouées ; Annuler retire la
   dernière, et donner la direction opposée au dernier pas l'annule aussi. Recommencer repart du départ. Flèches
-  du clavier ou glissement sur le plateau donnent une direction, sans boutons à l'écran ; une direction bloquée
-  ne change rien. La grille est gagnée quand toutes les cases
+  du clavier, glissement sur le plateau ou appui sur une case donnent une direction, sans boutons à l'écran :
+  sur une diagonale, l'axe le plus éloigné l'emporte, une égalité ne joue rien si les deux directions sont
+  jouables, et une direction bloquée cède la place à l'autre axe. La grille est gagnée quand toutes les cases
   jouables sont remplies. Pas de défaite ni de blocage, et pas de 💎 : le meilleur score possible n'est pas
   annoncé. L'aperçu d'un autre joueur montre ses obstacles, sa trace et sa tête, avec « Impasse » dès qu'aucune
   suite de directions ne peut plus remplir la grille.
