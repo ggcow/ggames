@@ -195,47 +195,51 @@ describe('partie', () => {
     swipe.unmount();
   });
 
-  it('déplace le trait en touchant une case alignée avec la tête', () => {
-    const tap = (mounted: ReturnType<typeof mount>, cell: number) => {
-      const target = mounted.host.querySelector<HTMLElement>(`[data-cell="${cell}"]`);
-      const table = mounted.host.querySelector<HTMLElement>('.board-host');
+  it('déplace le trait en touchant une case, selon la direction dominante', () => {
+    const open = parseLevel('S..../...../...../...../.....');
+    const walledRight = parseLevel('S#.../...../...../...../.....');
+    if (!open || !walledRight) throw new Error('niveau de test invalide');
+    const tap = (level: typeof open, cell: number) => {
+      const host = document.createElement('div');
+      const onProgress = vi.fn();
+      const unmount = mountTracePlay(host, {
+        number: 1,
+        level,
+        strings: fr,
+        onProgress,
+        onWin: vi.fn(),
+      });
+      const target = host.querySelector<HTMLElement>(`[data-cell="${cell}"]`);
+      const table = host.querySelector<HTMLElement>('.board-host');
       if (!target || !table) throw new Error('case absente');
-      const pointer = (node: HTMLElement, type: string, x: number, y: number) => {
-        const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: x, clientY: y });
+      const pointer = (node: HTMLElement, type: string) => {
+        const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: 100, clientY: 100 });
         Object.defineProperty(event, 'pointerId', { value: 1 });
         node.dispatchEvent(event);
       };
-      pointer(target, 'pointerdown', 100, 100);
-      pointer(table, 'pointerup', 100, 100);
+      pointer(target, 'pointerdown');
+      pointer(table, 'pointerup');
+      const calls = onProgress.mock.calls.length;
+      const last = onProgress.mock.calls[calls - 1]?.[0] as { value: number; replay: string } | undefined;
+      unmount();
+      return last;
     };
+    const replayOf = (direction: Direction) => encodeActions([{ type: 'move', direction }]);
 
-    for (const direction of ['up', 'down', 'left', 'right'] as const) {
-      const mounted = mount(1);
-      const head = mounted.level.start;
-      const size = mounted.level.size;
-      const offsets: Record<Direction, number> = { up: -size, down: size, left: -1, right: 1 };
-      if (availableMoves(mounted.level, initialState(mounted.level)).includes(direction)) {
-        tap(mounted, head + offsets[direction]);
-        expect(mounted.onProgress).toHaveBeenLastCalledWith(
-          expect.objectContaining({
-            value: 1,
-            replay: encodeActions([{ type: 'move', direction }]),
-          }),
-        );
-      }
-      mounted.unmount();
-    }
-
-    const other = mount(1);
-    const head = other.level.start;
-    const size = other.level.size;
-    const headRow = Math.floor(head / size);
-    const headColumn = head % size;
-    const diagonal = ((headRow + 1) % size) * size + ((headColumn + 1) % size);
-    tap(other, head);
-    tap(other, diagonal);
-    expect(other.onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 0, replay: '' }));
-    other.unmount();
+    // Même ligne ou même colonne : la direction qui mène à la case.
+    expect(tap(open, 2)).toEqual(expect.objectContaining({ value: 1, replay: replayOf('right') }));
+    expect(tap(open, 10)).toEqual(expect.objectContaining({ value: 1, replay: replayOf('down') }));
+    // Diagonale : l'axe le plus éloigné l'emporte.
+    expect(tap(open, 11)).toEqual(expect.objectContaining({ value: 1, replay: replayOf('down') }));
+    expect(tap(open, 8)).toEqual(expect.objectContaining({ value: 1, replay: replayOf('right') }));
+    // Égalité des deux axes : rien si les deux directions sont jouables.
+    expect(tap(open, 6)).toEqual(expect.objectContaining({ value: 0, replay: '' }));
+    // Égalité : la seule direction jouable l'emporte.
+    expect(tap(walledRight, 6)).toEqual(expect.objectContaining({ value: 1, replay: replayOf('down') }));
+    // Direction dominante bloquée : l'autre axe jouable l'emporte.
+    expect(tap(walledRight, 8)).toEqual(expect.objectContaining({ value: 1, replay: replayOf('down') }));
+    // Même case : rien.
+    expect(tap(open, 0)).toEqual(expect.objectContaining({ value: 0, replay: '' }));
   });
 
   it('annule le dernier pas avec la direction opposée', () => {

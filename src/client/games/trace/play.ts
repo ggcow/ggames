@@ -131,16 +131,29 @@ export function mountTracePlay(host: HTMLElement, options: TracePlayOptions): ()
     report();
   };
 
-  // Toucher une case alignée avec la tête (même ligne ou même colonne) donne la direction qui y mène.
+  // Toucher une case donne la direction dominante vers elle : axe le plus éloigné, égalité sans direction
+  // jouable = rien. Une direction bloquée cède la place à l'autre axe s'il est jouable.
   const directionToCell = (cell: number): Direction | null => {
     if (!Number.isInteger(cell) || cell < 0 || cell >= level.size * level.size) return null;
     const headRow = Math.floor(state.head / level.size);
     const headColumn = state.head % level.size;
     const row = Math.floor(cell / level.size);
     const column = cell % level.size;
-    if (column === headColumn && row !== headRow) return row > headRow ? 'down' : 'up';
-    if (row === headRow && column !== headColumn) return column > headColumn ? 'right' : 'left';
-    return null;
+    const rowDiff = row - headRow;
+    const columnDiff = column - headColumn;
+    const vertical: Direction | null = rowDiff === 0 ? null : rowDiff > 0 ? 'down' : 'up';
+    const horizontal: Direction | null = columnDiff === 0 ? null : columnDiff > 0 ? 'right' : 'left';
+    if (!vertical) return horizontal;
+    if (!horizontal) return vertical;
+    const playable = (direction: Direction) => applyMove(level, state, direction) !== null;
+    if (Math.abs(rowDiff) > Math.abs(columnDiff))
+      return playable(vertical) ? vertical : playable(horizontal) ? horizontal : null;
+    if (Math.abs(columnDiff) > Math.abs(rowDiff))
+      return playable(horizontal) ? horizontal : playable(vertical) ? vertical : null;
+    const verticalOk = playable(vertical);
+    const horizontalOk = playable(horizontal);
+    if (verticalOk === horizontalOk) return null;
+    return verticalOk ? vertical : horizontal;
   };
 
   const onPointerDown = (event: PointerEvent) => {
