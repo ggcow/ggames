@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.56](https://github.com/ggcow/ggames/compare/v0.5.55...v0.5.56) (2026-12-20)
+
+### Fonctionnalités
+
+* **trace:** choisir la direction dominante sur un appui en diagonale ([3c1b411](https://github.com/ggcow/ggames/commit/3c1b411c49b56af98b50b029bfc5d867f189f1fa))
+* **trace:** déplacer le trait en touchant une case alignée ([c91453f](https://github.com/ggcow/ggames/commit/c91453f6b525cb07fabfd1b6028879176aaa23aa))
+
 ## [0.5.55](https://github.com/ggcow/ggames/compare/v0.5.54...v0.5.55) (2026-12-19)
 
 ### Fonctionnalités
