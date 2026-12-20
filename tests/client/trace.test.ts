@@ -195,6 +195,49 @@ describe('partie', () => {
     swipe.unmount();
   });
 
+  it('déplace le trait en touchant une case alignée avec la tête', () => {
+    const tap = (mounted: ReturnType<typeof mount>, cell: number) => {
+      const target = mounted.host.querySelector<HTMLElement>(`[data-cell="${cell}"]`);
+      const table = mounted.host.querySelector<HTMLElement>('.board-host');
+      if (!target || !table) throw new Error('case absente');
+      const pointer = (node: HTMLElement, type: string, x: number, y: number) => {
+        const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: x, clientY: y });
+        Object.defineProperty(event, 'pointerId', { value: 1 });
+        node.dispatchEvent(event);
+      };
+      pointer(target, 'pointerdown', 100, 100);
+      pointer(table, 'pointerup', 100, 100);
+    };
+
+    for (const direction of ['up', 'down', 'left', 'right'] as const) {
+      const mounted = mount(1);
+      const head = mounted.level.start;
+      const size = mounted.level.size;
+      const offsets: Record<Direction, number> = { up: -size, down: size, left: -1, right: 1 };
+      if (availableMoves(mounted.level, initialState(mounted.level)).includes(direction)) {
+        tap(mounted, head + offsets[direction]);
+        expect(mounted.onProgress).toHaveBeenLastCalledWith(
+          expect.objectContaining({
+            value: 1,
+            replay: encodeActions([{ type: 'move', direction }]),
+          }),
+        );
+      }
+      mounted.unmount();
+    }
+
+    const other = mount(1);
+    const head = other.level.start;
+    const size = other.level.size;
+    const headRow = Math.floor(head / size);
+    const headColumn = head % size;
+    const diagonal = ((headRow + 1) % size) * size + ((headColumn + 1) % size);
+    tap(other, head);
+    tap(other, diagonal);
+    expect(other.onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ value: 0, replay: '' }));
+    other.unmount();
+  });
+
   it('annule le dernier pas avec la direction opposée', () => {
     const { host, level, onProgress, unmount } = mount();
     const first = availableMoves(level, initialState(level))[0];

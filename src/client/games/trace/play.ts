@@ -49,7 +49,7 @@ export function mountTracePlay(host: HTMLElement, options: TracePlayOptions): ()
   let history: TraceState[] = [];
   let finished = false;
   let solved = false;
-  let swipe: { pointerId: number; x: number; y: number } | null = null;
+  let swipe: { pointerId: number; x: number; y: number; cell: number } | null = null;
 
   if (options.resume) {
     const resumed = decodeActions(options.resume);
@@ -131,20 +131,39 @@ export function mountTracePlay(host: HTMLElement, options: TracePlayOptions): ()
     report();
   };
 
+  // Toucher une case alignée avec la tête (même ligne ou même colonne) donne la direction qui y mène.
+  const directionToCell = (cell: number): Direction | null => {
+    if (!Number.isInteger(cell) || cell < 0 || cell >= level.size * level.size) return null;
+    const headRow = Math.floor(state.head / level.size);
+    const headColumn = state.head % level.size;
+    const row = Math.floor(cell / level.size);
+    const column = cell % level.size;
+    if (column === headColumn && row !== headRow) return row > headRow ? 'down' : 'up';
+    if (row === headRow && column !== headColumn) return column > headColumn ? 'right' : 'left';
+    return null;
+  };
+
   const onPointerDown = (event: PointerEvent) => {
     if (finished || event.button !== 0) return;
     event.preventDefault();
-    swipe = { pointerId: event.pointerId ?? 0, x: event.clientX, y: event.clientY };
+    const target = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-cell]') : null;
+    const cell = target ? Number(target.dataset['cell']) : Number.NaN;
+    swipe = { pointerId: event.pointerId ?? 0, x: event.clientX, y: event.clientY, cell };
   };
 
   const onPointerUp = (event: PointerEvent) => {
     if (!swipe || event.pointerId !== swipe.pointerId) return;
     const dx = event.clientX - swipe.x;
     const dy = event.clientY - swipe.y;
+    const { cell } = swipe;
     swipe = null;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_MIN) return;
-    if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 'right' : 'left');
-    else move(dy > 0 ? 'down' : 'up');
+    if (Math.max(Math.abs(dx), Math.abs(dy)) >= SWIPE_MIN) {
+      if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 'right' : 'left');
+      else move(dy > 0 ? 'down' : 'up');
+      return;
+    }
+    const direction = directionToCell(cell);
+    if (direction) move(direction);
   };
 
   const onPointerCancel = (event: PointerEvent) => {
